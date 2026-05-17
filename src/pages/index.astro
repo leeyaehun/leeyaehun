@@ -2,7 +2,27 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const highlights = [
+	{
+		title: 'Builder mindset',
+		description:
+			'I like turning rough ideas into working products, with attention to the small decisions that make software useful.',
+	},
+	{
+		title: 'Clear communication',
+		description:
+			'I write and explain as I build, so projects stay understandable for the people who use and maintain them.',
+	},
+	{
+		title: 'Practical learning',
+		description:
+			'I use each project as a way to sharpen craft, test assumptions, and keep improving my technical judgment.',
+	},
+];
+
+const focusAreas = ['Product engineering', 'Web development', 'AI tools', 'Writing', 'Design systems'];
 ---
 
 <!doctype html>
@@ -13,38 +33,278 @@ import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 	<body>
 		<Header />
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<section class="hero" aria-labelledby="hero-title">
+				<div class="hero-copy">
+					<p class="eyebrow">Personal website</p>
+					<h1 id="hero-title">Yaehun Lee</h1>
+					<p class="intro">
+						I am building a home for my work, writing, and projects: a clear place to share what I
+						am learning, what I am making, and where my curiosity is headed next.
+					</p>
+					<div class="actions">
+						<a class="button primary" href="/blog">Read the blog</a>
+						<a class="button secondary" href="/about">About Yaehun</a>
+					</div>
+				</div>
+				<div class="brand-panel" aria-label="Yaehun Lee brand mark">
+					<div class="monogram">YL</div>
+					<p>Thoughtful software, practical ideas, and work in progress.</p>
+				</div>
+			</section>
+
+			<section class="section" aria-labelledby="work-title">
+				<p class="eyebrow">Work</p>
+				<h2 id="work-title">Building useful things with care.</h2>
+				<p>
+					This site will collect projects, notes, and essays from Yaehun Lee. The goal is simple:
+					make the work easy to find, easy to understand, and worth coming back to.
+				</p>
+			</section>
+
+			<section class="highlight-grid" aria-label="What Yaehun Lee values">
+				{
+					highlights.map((item) => (
+						<article>
+							<h3>{item.title}</h3>
+							<p>{item.description}</p>
+						</article>
+					))
+				}
+			</section>
+
+			<section class="section focus" aria-labelledby="focus-title">
+				<div>
+					<p class="eyebrow">Current interests</p>
+					<h2 id="focus-title">Topics I am exploring.</h2>
+				</div>
+				<ul>
+					{focusAreas.map((area) => <li>{area}</li>)}
+				</ul>
+			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	:global(html),
+	:global(body) {
+		background-color: #fff;
+	}
+
+	main {
+		width: min(1120px, calc(100% - 2em));
+		padding: 4rem 1rem;
+	}
+
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+		gap: 3rem;
+		align-items: center;
+		padding: 4rem 0 5rem;
+	}
+
+	.eyebrow {
+		margin: 0 0 0.8rem;
+		color: var(--accent-dark);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	h1 {
+		max-width: 10ch;
+		margin-bottom: 1rem;
+		font-size: clamp(4rem, 8vw, 7.6rem);
+		line-height: 0.92;
+	}
+
+	.intro {
+		max-width: 680px;
+		margin: 0;
+		color: rgb(var(--gray-dark));
+		font-size: 1.25rem;
+		line-height: 1.65;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.8rem;
+		margin-top: 2rem;
+	}
+
+	.button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 48px;
+		padding: 0 1.1rem;
+		border: 1px solid rgb(var(--gray-dark));
+		border-radius: 8px;
+		font-size: 0.95rem;
+		font-weight: 700;
+		text-decoration: none;
+	}
+
+	.button:hover {
+		color: inherit;
+	}
+
+	.button.primary {
+		background: rgb(var(--black));
+		color: #fff;
+	}
+
+	.button.secondary {
+		background: #fff;
+		color: rgb(var(--black));
+	}
+
+	.brand-panel {
+		display: grid;
+		gap: 1.4rem;
+		align-content: end;
+		min-height: 460px;
+		padding: 2rem;
+		border: 1px solid rgba(var(--gray), 25%);
+		border-radius: 8px;
+		background:
+			linear-gradient(135deg, rgba(35, 55, 255, 0.1), transparent 38%),
+			linear-gradient(0deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82)),
+			repeating-linear-gradient(
+				135deg,
+				rgba(var(--gray), 0.18) 0,
+				rgba(var(--gray), 0.18) 1px,
+				transparent 1px,
+				transparent 18px
+			);
+		box-shadow: var(--box-shadow);
+	}
+
+	.monogram {
+		display: grid;
+		place-items: center;
+		width: 148px;
+		aspect-ratio: 1;
+		border-radius: 8px;
+		background: rgb(var(--black));
+		color: #fff;
+		font-size: 3rem;
+		font-weight: 700;
+	}
+
+	.brand-panel p {
+		max-width: 14rem;
+		margin: 0;
+		color: rgb(var(--gray-dark));
+		font-size: 1.15rem;
+		line-height: 1.45;
+	}
+
+	.section {
+		max-width: 800px;
+		margin-top: 5rem;
+	}
+
+	.section h2 {
+		font-size: clamp(2rem, 5vw, 3.2rem);
+	}
+
+	.section p {
+		color: rgb(var(--gray-dark));
+		font-size: 1.1rem;
+	}
+
+	.highlight-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+		margin-top: 2rem;
+	}
+
+	.highlight-grid article {
+		min-height: 220px;
+		padding: 1.4rem;
+		border: 1px solid rgba(var(--gray), 22%);
+		border-radius: 8px;
+		background: #fff;
+	}
+
+	.highlight-grid h3 {
+		font-size: 1.2rem;
+	}
+
+	.highlight-grid p {
+		margin: 0;
+		color: rgb(var(--gray));
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+
+	.focus {
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(280px, 1.1fr);
+		gap: 2rem;
+		max-width: none;
+	}
+
+	.focus ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.7rem;
+		align-content: start;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.focus li {
+		padding: 0.45rem 0.7rem;
+		border: 1px solid rgba(var(--gray), 30%);
+		border-radius: 999px;
+		background: #fff;
+		color: rgb(var(--gray-dark));
+		font-size: 0.95rem;
+	}
+
+	@media (max-width: 860px) {
+		main {
+			width: min(720px, calc(100% - 2em));
+			padding-top: 2rem;
+		}
+
+		.hero,
+		.focus {
+			grid-template-columns: 1fr;
+		}
+
+		.brand-panel {
+			min-height: 320px;
+		}
+
+		.highlight-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 520px) {
+		h1 {
+			font-size: 3.4rem;
+		}
+
+		.intro {
+			font-size: 1.05rem;
+		}
+
+		.actions {
+			flex-direction: column;
+		}
+
+		.button {
+			width: 100%;
+		}
+	}
+</style>
