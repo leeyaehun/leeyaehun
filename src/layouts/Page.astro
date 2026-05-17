@@ -27,20 +27,20 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 	</head>
 	<body>
 		<Header />
-		<main>
-			<section class="page-hero" aria-labelledby="page-title">
-				<p class="eyebrow">{eyebrow}</p>
-				<h1 id="page-title">{title}</h1>
-				<p>{description}</p>
+		<main class="mx-auto w-[min(1040px,calc(100%-2rem))] px-4 py-16 max-md:py-8">
+			<section class="max-w-[var(--content)] py-8 pb-12" aria-labelledby="page-title">
+				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">{eyebrow}</p>
+				<h1 id="page-title" class="mb-4 text-[clamp(3rem,8vw,6rem)] leading-[0.98]">{title}</h1>
+				<p class="m-0 text-xl leading-relaxed text-muted">{description}</p>
 			</section>
 
 			{
 				cards.length > 0 && (
-					<section class="card-grid" aria-label={`${title} highlights`}>
+					<section class="grid grid-cols-3 gap-4 max-md:grid-cols-1" aria-label={`${title} highlights`}>
 						{cards.map((card) => (
-							<article>
-								<h2>{card.title}</h2>
-								<p>{card.description}</p>
+							<article class="min-h-[210px] rounded-card border border-line bg-surface p-5 shadow-[0_14px_35px_rgba(79,68,58,0.08)] max-md:min-h-0">
+								<h2 class="mb-3 text-[1.15rem]">{card.title}</h2>
+								<p class="m-0 text-base leading-relaxed text-muted">{card.description}</p>
 							</article>
 						))}
 					</section>
@@ -52,79 +52,3 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 		<Footer />
 	</body>
 </html>
-
-<style>
-	main {
-		width: min(1040px, calc(100% - 2rem));
-		padding: 4rem 1rem 5rem;
-	}
-
-	.page-hero {
-		max-width: 760px;
-		padding: 2rem 0 3rem;
-	}
-
-	h1 {
-		margin-bottom: 1rem;
-		font-size: clamp(3rem, 8vw, 6rem);
-		line-height: 0.98;
-	}
-
-	.page-hero p:last-child {
-		margin: 0;
-		color: var(--color-muted);
-		font-size: 1.2rem;
-		line-height: 1.65;
-	}
-
-	.card-grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1rem;
-	}
-
-	.card-grid article {
-		min-height: 210px;
-		padding: 1.3rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-surface);
-		box-shadow: 0 14px 35px rgba(79, 68, 58, 0.08);
-	}
-
-	.card-grid h2 {
-		margin-bottom: 0.75rem;
-		font-size: 1.15rem;
-	}
-
-	.card-grid p {
-		margin: 0;
-		color: var(--color-muted);
-		font-size: 0.98rem;
-		line-height: 1.6;
-	}
-
-	.note {
-		max-width: 760px;
-		margin-top: 3rem;
-		padding-top: 2rem;
-		border-top: 1px solid var(--color-border);
-		color: var(--color-muted);
-		font-size: 1.05rem;
-		line-height: 1.7;
-	}
-
-	@media (max-width: 800px) {
-		main {
-			padding-top: 2rem;
-		}
-
-		.card-grid {
-			grid-template-columns: 1fr;
-		}
-
-		.card-grid article {
-			min-height: 0;
-		}
-	}
-</style>

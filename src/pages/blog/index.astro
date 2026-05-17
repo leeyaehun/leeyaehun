@@ -15,104 +15,43 @@ const posts = (await getCollection('blog')).sort(
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: min(var(--container), calc(100% - 2rem));
-				padding: 4rem 1rem 5rem;
-			}
-			.page-heading {
-				max-width: var(--content);
-				margin-bottom: 2rem;
-			}
-			.page-heading p {
-				margin: 0;
-				color: var(--color-muted);
-				font-size: 1.08rem;
-			}
-			ul {
-				display: grid;
-				grid-template-columns: repeat(3, minmax(0, 1fr));
-				gap: 1rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li:first-child {
-				grid-column: span 3;
-			}
-			ul li:first-child img {
-				aspect-ratio: 16 / 7;
-			}
-			ul li:first-child .title {
-				font-size: clamp(1.6rem, 4vw, 2.6rem);
-			}
-			ul li img {
-				width: 100%;
-				aspect-ratio: 16 / 10;
-				margin-bottom: 1rem;
-				border: 1px solid var(--color-border);
-				border-radius: var(--radius-md);
-				object-fit: cover;
-			}
-			ul li a {
-				display: block;
-				height: 100%;
-				padding: 1rem;
-				border: 1px solid var(--color-border);
-				border-radius: var(--radius-md);
-				background: var(--color-surface);
-				color: var(--color-muted);
-				text-decoration: none;
-			}
-			.title {
-				margin: 0;
-				color: var(--color-text);
-				font-size: 1.15rem;
-				line-height: 1.15;
-			}
-			.date {
-				margin: 0.5rem 0 0;
-				color: var(--color-brand);
-				font-size: 0.8rem;
-				font-weight: 700;
-				letter-spacing: 0.1em;
-				text-transform: uppercase;
-			}
-			ul li a:hover {
-				border-color: var(--color-border-strong);
-				box-shadow: var(--box-shadow);
-				transform: translateY(-2px);
-			}
-			@media (max-width: 720px) {
-				ul {
-					grid-template-columns: 1fr;
-				}
-				ul li:first-child {
-					grid-column: auto;
-				}
-				ul li:first-child .title {
-					font-size: 1.15rem;
-				}
-			}
-		</style>
 	</head>
 	<body>
 		<Header />
-		<main>
-			<section class="page-heading" aria-labelledby="notes-title">
-				<p class="eyebrow">Archive</p>
+		<main class="mx-auto w-[min(var(--container),calc(100%-2rem))] px-4 py-16">
+			<section class="mb-8 max-w-[var(--content)]" aria-labelledby="notes-title">
+				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Archive</p>
 				<h1 id="notes-title">Notes</h1>
-				<p>Writing, learning reflections, and useful posts from the ongoing process.</p>
+				<p class="m-0 text-[1.08rem] text-muted">Writing, learning reflections, and useful posts from the ongoing process.</p>
 			</section>
 			<section>
-				<ul>
+				<ul class="m-0 grid list-none grid-cols-3 gap-4 p-0 max-md:grid-cols-1">
 					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									<img width={720} height={360} src={post.data.heroImage} alt="" />
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
+						posts.map((post, index) => (
+							<li class:list={[index === 0 && 'col-span-3 max-md:col-auto']}>
+								<a
+									class="block h-full rounded-card border border-line bg-surface p-4 text-muted no-underline hover:-translate-y-0.5 hover:border-ink/40 hover:shadow-soft"
+									href={`/blog/${post.id}/`}
+								>
+									<img
+										class:list={[
+											'mb-4 w-full rounded-card border border-line object-cover',
+											index === 0 ? 'aspect-[16/7]' : 'aspect-[16/10]',
+										]}
+										width={720}
+										height={360}
+										src={post.data.heroImage}
+										alt=""
+									/>
+									<h4
+										class:list={[
+											'm-0 leading-tight text-ink',
+											index === 0 ? 'text-[clamp(1.6rem,4vw,2.6rem)] max-md:text-[1.15rem]' : 'text-[1.15rem]',
+										]}
+									>
+										{post.data.title}
+									</h4>
+									<p class="m-0 mt-2 text-xs font-bold uppercase tracking-[0.1em] text-brand">
 										<FormattedDate date={post.data.pubDate} />
 									</p>
 								</a>
