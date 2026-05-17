@@ -54,11 +54,6 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 </html>
 
 <style>
-	:global(html),
-	:global(body) {
-		background-color: #fff;
-	}
-
 	main {
 		width: min(1040px, calc(100% - 2rem));
 		padding: 4rem 1rem 5rem;
@@ -69,15 +64,6 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 		padding: 2rem 0 3rem;
 	}
 
-	.eyebrow {
-		margin: 0 0 0.75rem;
-		color: var(--accent-dark);
-		font-size: 0.78rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-
 	h1 {
 		margin-bottom: 1rem;
 		font-size: clamp(3rem, 8vw, 6rem);
@@ -86,7 +72,7 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 
 	.page-hero p:last-child {
 		margin: 0;
-		color: rgb(var(--gray-dark));
+		color: var(--color-muted);
 		font-size: 1.2rem;
 		line-height: 1.65;
 	}
@@ -100,9 +86,10 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 	.card-grid article {
 		min-height: 210px;
 		padding: 1.3rem;
-		border: 1px solid rgba(var(--gray), 22%);
-		border-radius: 8px;
-		background: #fff;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		box-shadow: 0 14px 35px rgba(79, 68, 58, 0.08);
 	}
 
 	.card-grid h2 {
@@ -112,7 +99,7 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 
 	.card-grid p {
 		margin: 0;
-		color: rgb(var(--gray-dark));
+		color: var(--color-muted);
 		font-size: 0.98rem;
 		line-height: 1.6;
 	}
@@ -121,8 +108,8 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 		max-width: 760px;
 		margin-top: 3rem;
 		padding-top: 2rem;
-		border-top: 1px solid rgba(var(--gray), 22%);
-		color: rgb(var(--gray-dark));
+		border-top: 1px solid var(--color-border);
+		color: var(--color-muted);
 		font-size: 1.05rem;
 		line-height: 1.7;
 	}

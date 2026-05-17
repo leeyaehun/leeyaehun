@@ -175,13 +175,8 @@ const latestNotes = [
 </html>
 
 <style>
-	:global(html),
-	:global(body) {
-		background-color: #fffaf5;
-	}
-
 	main {
-		width: min(1120px, calc(100% - 2rem));
+		width: min(var(--container), calc(100% - 2rem));
 		padding: 4rem 1rem 5rem;
 	}
 
@@ -194,15 +189,6 @@ const latestNotes = [
 		padding: 3rem 0 5rem;
 	}
 
-	.eyebrow {
-		margin: 0 0 0.75rem;
-		color: #9a4d22;
-		font-size: 0.76rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-
 	h1 {
 		max-width: 9ch;
 		margin-bottom: 1.2rem;
@@ -213,7 +199,7 @@ const latestNotes = [
 	.intro {
 		max-width: 720px;
 		margin: 0;
-		color: rgb(var(--gray-dark));
+		color: var(--color-muted);
 		font-size: clamp(1.35rem, 3vw, 2.15rem);
 		line-height: 1.35;
 	}
@@ -225,44 +211,17 @@ const latestNotes = [
 		margin-top: 2rem;
 	}
 
-	.button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 48px;
-		padding: 0 1.1rem;
-		border: 1px solid rgb(var(--black));
-		border-radius: 8px;
-		font-size: 0.95rem;
-		font-weight: 700;
-		text-decoration: none;
-	}
-
-	.button:hover {
-		color: inherit;
-	}
-
-	.button.primary {
-		background: rgb(var(--black));
-		color: #fff;
-	}
-
-	.button.secondary {
-		background: #fffaf5;
-		color: rgb(var(--black));
-	}
-
 	.hero-card {
 		padding: 1.4rem;
-		border: 1px solid rgba(var(--gray), 22%);
-		border-radius: 8px;
-		background: #fff;
-		box-shadow: 0 18px 45px rgba(var(--gray), 18%);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		box-shadow: var(--shadow-soft);
 	}
 
 	.hero-card p {
 		margin: 0 0 1.5rem;
-		color: rgb(var(--black));
+		color: var(--color-text);
 		font-size: 1.25rem;
 		line-height: 1.45;
 	}
@@ -277,8 +236,8 @@ const latestNotes = [
 
 	.hero-card li {
 		padding-top: 0.65rem;
-		border-top: 1px solid rgba(var(--gray), 18%);
-		color: rgb(var(--gray-dark));
+		border-top: 1px solid var(--color-border);
+		color: var(--color-muted);
 		font-size: 0.95rem;
 	}
 
@@ -301,7 +260,7 @@ const latestNotes = [
 	.section-heading p,
 	.contact-cta p {
 		margin: 0;
-		color: rgb(var(--gray-dark));
+		color: var(--color-muted);
 		font-size: 1.05rem;
 		line-height: 1.65;
 	}
@@ -316,10 +275,10 @@ const latestNotes = [
 	.list-card,
 	.note-card {
 		display: block;
-		border: 1px solid rgba(var(--gray), 22%);
-		border-radius: 8px;
-		background: #fff;
-		color: rgb(var(--gray-dark));
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		color: var(--color-muted);
 		text-decoration: none;
 	}
 
@@ -327,8 +286,10 @@ const latestNotes = [
 	.list-card:hover,
 	.note-card:hover,
 	.contact-links a:hover {
-		color: rgb(var(--black));
-		border-color: rgba(var(--black), 48%);
+		color: var(--color-text);
+		border-color: var(--color-border-strong);
+		box-shadow: var(--shadow-soft);
+		transform: translateY(-2px);
 	}
 
 	.feature-card {
@@ -340,7 +301,7 @@ const latestNotes = [
 	.list-card h3,
 	.note-card h3 {
 		margin-bottom: 0.8rem;
-		color: rgb(var(--black));
+		color: var(--color-text);
 		font-size: 1.18rem;
 	}
 
@@ -376,7 +337,7 @@ const latestNotes = [
 	.list-card span {
 		display: inline-block;
 		margin-bottom: 1rem;
-		color: #9a4d22;
+		color: var(--color-brand);
 		font-size: 0.74rem;
 		font-weight: 700;
 		letter-spacing: 0.12em;
@@ -401,9 +362,10 @@ const latestNotes = [
 		align-items: end;
 		margin-top: 5rem;
 		padding: 2rem;
-		border: 1px solid rgba(var(--gray), 22%);
-		border-radius: 8px;
-		background: #fff;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		box-shadow: 0 14px 35px rgba(79, 68, 58, 0.08);
 	}
 
 	.contact-links {
@@ -419,10 +381,10 @@ const latestNotes = [
 		justify-content: center;
 		min-height: 44px;
 		padding: 0 0.95rem;
-		border: 1px solid rgba(var(--gray), 30%);
-		border-radius: 8px;
-		background: #fffaf5;
-		color: rgb(var(--gray-dark));
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg);
+		color: var(--color-muted);
 		font-size: 0.95rem;
 		font-weight: 700;
 		text-decoration: none;

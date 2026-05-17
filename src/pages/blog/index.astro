@@ -17,70 +17,81 @@ const posts = (await getCollection('blog')).sort(
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
 			main {
-				width: 960px;
+				width: min(var(--container), calc(100% - 2rem));
+				padding: 4rem 1rem 5rem;
+			}
+			.page-heading {
+				max-width: var(--content);
+				margin-bottom: 2rem;
+			}
+			.page-heading p {
+				margin: 0;
+				color: var(--color-muted);
+				font-size: 1.08rem;
 			}
 			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 1rem;
 				list-style-type: none;
 				margin: 0;
 				padding: 0;
 			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
 			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
+				grid-column: span 3;
 			}
 			ul li:first-child img {
-				width: 100%;
+				aspect-ratio: 16 / 7;
 			}
 			ul li:first-child .title {
-				font-size: 2.369rem;
+				font-size: clamp(1.6rem, 4vw, 2.6rem);
 			}
 			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
+				width: 100%;
+				aspect-ratio: 16 / 10;
+				margin-bottom: 1rem;
+				border: 1px solid var(--color-border);
+				border-radius: var(--radius-md);
+				object-fit: cover;
 			}
 			ul li a {
 				display: block;
+				height: 100%;
+				padding: 1rem;
+				border: 1px solid var(--color-border);
+				border-radius: var(--radius-md);
+				background: var(--color-surface);
+				color: var(--color-muted);
+				text-decoration: none;
 			}
 			.title {
 				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
+				color: var(--color-text);
+				font-size: 1.15rem;
+				line-height: 1.15;
 			}
 			.date {
-				margin: 0;
-				color: rgb(var(--gray));
+				margin: 0.5rem 0 0;
+				color: var(--color-brand);
+				font-size: 0.8rem;
+				font-weight: 700;
+				letter-spacing: 0.1em;
+				text-transform: uppercase;
 			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
+			ul li a:hover {
+				border-color: var(--color-border-strong);
 				box-shadow: var(--box-shadow);
+				transform: translateY(-2px);
 			}
 			@media (max-width: 720px) {
 				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
+					grid-template-columns: 1fr;
 				}
 				ul li:first-child {
-					margin-bottom: 0;
+					grid-column: auto;
 				}
 				ul li:first-child .title {
-					font-size: 1.563em;
+					font-size: 1.15rem;
 				}
 			}
 		</style>
@@ -88,6 +99,11 @@ const posts = (await getCollection('blog')).sort(
 	<body>
 		<Header />
 		<main>
+			<section class="page-heading" aria-labelledby="notes-title">
+				<p class="eyebrow">Archive</p>
+				<h1 id="notes-title">Notes</h1>
+				<p>Writing, learning reflections, and useful posts from the ongoing process.</p>
+			</section>
 			<section>
 				<ul>
 					{
