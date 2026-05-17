@@ -16,6 +16,7 @@
 		"astro": "astro",
 		"build": "astro build",
 		"check": "astro build && tsc",
+		"deploy": "echo \"Cloudflare Pages deploys the static dist directory\"",
 		"dev": "astro dev",
 		"preview": "astro preview"
 	},
