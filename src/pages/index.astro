@@ -6,23 +6,23 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const highlights = [
 	{
-		title: 'Builder mindset',
+		title: 'Learning data',
 		description:
-			'I like turning rough ideas into working products, with attention to the small decisions that make software useful.',
+			'I keep notes on data, tools, and the patterns I want to understand more clearly.',
 	},
 	{
-		title: 'Clear communication',
+		title: 'Building projects',
 		description:
-			'I write and explain as I build, so projects stay understandable for the people who use and maintain them.',
+			'I turn small ideas into useful projects, with a focus on simple interfaces and maintainable systems.',
 	},
 	{
-		title: 'Practical learning',
+		title: 'Food and music',
 		description:
-			'I use each project as a way to sharpen craft, test assumptions, and keep improving my technical judgment.',
+			'I use this site to capture what I cook, listen to, and make outside the code editor.',
 	},
 ];
 
-const focusAreas = ['Product engineering', 'Web development', 'AI tools', 'Writing', 'Design systems'];
+const focusAreas = ['Data notes', 'Projects', 'Food', 'Music', 'Writing'];
 ---
 
 <!doctype html>
@@ -35,11 +35,11 @@ const focusAreas = ['Product engineering', 'Web development', 'AI tools', 'Writi
 		<main>
 			<section class="hero" aria-labelledby="hero-title">
 				<div class="hero-copy">
-					<p class="eyebrow">Personal website</p>
+					<p class="eyebrow">Learning data, building projects, exploring food, and making music</p>
 					<h1 id="hero-title">Yaehun Lee</h1>
 					<p class="intro">
-						I am building a home for my work, writing, and projects: a clear place to share what I
-						am learning, what I am making, and where my curiosity is headed next.
+						I document what I learn, build, cook, and create. This is a quiet home for notes,
+						projects, food experiments, music ideas, and the occasional longer reflection.
 					</p>
 					<div class="actions">
 						<a class="button primary" href="/blog">Read the blog</a>
@@ -48,16 +48,17 @@ const focusAreas = ['Product engineering', 'Web development', 'AI tools', 'Writi
 				</div>
 				<div class="brand-panel" aria-label="Yaehun Lee brand mark">
 					<div class="monogram">YL</div>
-					<p>Thoughtful software, practical ideas, and work in progress.</p>
+					<p>Notes from learning, projects in progress, meals worth remembering, and music in motion.</p>
 				</div>
 			</section>
 
 			<section class="section" aria-labelledby="work-title">
-				<p class="eyebrow">Work</p>
-				<h2 id="work-title">Building useful things with care.</h2>
+				<p class="eyebrow">Notebook</p>
+				<h2 id="work-title">A personal record of curiosity in practice.</h2>
 				<p>
-					This site will collect projects, notes, and essays from Yaehun Lee. The goal is simple:
-					make the work easy to find, easy to understand, and worth coming back to.
+					leeyaehun.com collects what I am learning and making across a few connected interests:
+					data, software, cooking, music, and writing. The goal is to keep things clear, useful,
+					and personal.
 				</p>
 			</section>
 
@@ -75,7 +76,7 @@ const focusAreas = ['Product engineering', 'Web development', 'AI tools', 'Writi
 			<section class="section focus" aria-labelledby="focus-title">
 				<div>
 					<p class="eyebrow">Current interests</p>
-					<h2 id="focus-title">Topics I am exploring.</h2>
+					<h2 id="focus-title">What I am paying attention to.</h2>
 				</div>
 				<ul>
 					{focusAreas.map((area) => <li>{area}</li>)}

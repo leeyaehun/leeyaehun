@@ -3,4 +3,4 @@
 
 export const SITE_TITLE = "Yaehun Lee";
 export const SITE_DESCRIPTION =
-	"Personal website for Yaehun Lee, sharing work, writing, projects, and ideas.";
+	"I document what I learn, build, cook, and create.";
