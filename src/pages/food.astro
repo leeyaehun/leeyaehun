@@ -1,33 +1,117 @@
 ---
 import Page from '../layouts/Page.astro';
+import { readdirSync } from 'node:fs';
 
 const cards = [
 	{
-		title: 'Korean food in Dublin',
+		title: 'Dublin kitchen lab',
 		description:
-			'Experiments with familiar Korean flavors, available ingredients, and the adjustments that make them work.',
+			'Korean flavors, local groceries, late-night cravings, and the fun of making it work anyway.',
 	},
 	{
-		title: 'Home cooking notes',
+		title: 'Plates with personality',
 		description:
-			'Short records of recipes, substitutions, timing, taste, and what I would change next time.',
+			'Photos, quick notes, sauce ideas, and meals that deserve a name before they disappear.',
 	},
 	{
-		title: 'Meals worth keeping',
+		title: 'Recipes in progress',
 		description:
-			'A small archive of dishes, places, and combinations that are worth remembering.',
+			'The tweaks, substitutions, timing, and tiny upgrades that turn an experiment into a keeper.',
 	},
 ];
+
+const photoFiles = readdirSync(new URL('../../public/photos/chef-lee', import.meta.url))
+	.filter((file) => /\.(jpe?g|png|webp|avif)$/i.test(file))
+	.sort();
+
+const orderEmail = 'leeyaehun@gmail.com';
+const orderSubject = encodeURIComponent('Chef Lee order inquiry');
+const orderBody = encodeURIComponent(
+	`Hi Yaehun,
+
+I would like to order from Chef Lee.
+
+Dish/photo:
+Date:
+Quantity:
+Notes:
+`,
+);
 ---
 
 <Page
-	title="Food"
-	description="Korean food experiments in Dublin, cooking notes, and meals that deserve a second attempt."
-	eyebrow="Exploring food"
+	title="Chef Lee"
+	description="Creative Korean food experiments in Dublin: bold plates, practical notes, and dishes I want to make again."
+	eyebrow="Kitchen experiments"
 	cards={cards}
 >
 	<p class="mt-12 max-w-[var(--content)] border-t border-line pt-8 text-[1.05rem] leading-relaxed text-muted">
-		Food writing here will stay practical and personal: what I cooked, what worked, what did not,
-		and which details made the meal feel right.
+		This is the photo-friendly corner of the site: home-cooked Korean ideas, Dublin ingredient
+		swaps, plating experiments, and the small details that make a meal feel alive.
 	</p>
+
+	<section
+		class="mt-12 overflow-hidden rounded-[24px] border border-line bg-ink text-surface shadow-soft"
+		aria-labelledby="chef-order-title"
+	>
+		<div class="grid gap-0 md:grid-cols-[1fr_0.9fr]">
+			<div class="p-6 md:p-8">
+				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-soft">
+					Small custom orders
+				</p>
+				<h2 id="chef-order-title" class="mb-4 text-[clamp(2rem,5vw,3.6rem)] leading-none text-surface">
+					Want a Chef Lee plate?
+				</h2>
+				<p class="mb-6 max-w-xl text-base leading-relaxed text-surface/75">
+					If something here looks good, email me the dish or photo you are interested in,
+					the date, and how many portions you want. I’ll reply with what is possible.
+				</p>
+				<a
+					class="inline-flex min-h-12 items-center justify-center rounded-lg border border-surface bg-surface px-5 text-sm font-bold text-ink no-underline hover:-translate-y-0.5 hover:text-brand-dark"
+					href={`mailto:${orderEmail}?subject=${orderSubject}&body=${orderBody}`}
+				>
+					Order by email
+				</a>
+			</div>
+			<div class="border-t border-surface/15 p-6 md:border-l md:border-t-0 md:p-8">
+				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-soft">Contact</p>
+				<p class="mb-2 text-xl text-surface">{orderEmail}</p>
+				<p class="m-0 text-sm leading-relaxed text-surface/65">
+					Phone number can be added here when you send the exact number you want public.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="mt-12" aria-labelledby="chef-gallery-title">
+		<div class="mb-6 max-w-[var(--content)]">
+			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Gallery</p>
+			<h2 id="chef-gallery-title" class="mb-3 text-[clamp(2rem,5vw,3.4rem)] leading-none">
+				Food I made
+			</h2>
+			<p class="m-0 text-muted">
+				Photos first, stories later. Each dish will get a short explanation when the notes are ready.
+			</p>
+		</div>
+		<div class="columns-1 gap-4 sm:columns-2 lg:columns-3">
+			{
+				photoFiles.map((file, index) => (
+					<figure class="mb-4 break-inside-avoid overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_14px_35px_rgba(79,68,58,0.08)]">
+						<img
+							class="block w-full rounded-none object-cover"
+							src={`/photos/chef-lee/${encodeURIComponent(file)}`}
+							alt={`Chef Lee food photo ${index + 1}`}
+							loading="lazy"
+						/>
+						<figcaption class="border-t border-line p-4">
+							<p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand">
+								Plate {index + 1}
+							</p>
+							<p class="m-0 text-sm leading-relaxed text-muted">Explanation coming soon.</p>
+						</figcaption>
+					</figure>
+				))
+			}
+		</div>
+	</section>
 </Page>
