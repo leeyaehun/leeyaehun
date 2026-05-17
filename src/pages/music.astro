@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+
+const cards = [
+	{
+		title: 'Logic Pro',
+		description:
+			'Notes from arranging, recording, editing, and learning the tools that shape a track.',
+	},
+	{
+		title: 'Emotional music',
+		description:
+			'Ideas that start from feeling first: harmony, texture, melody, and atmosphere.',
+	},
+	{
+		title: 'Creative process',
+		description:
+			'Sketches, references, unfinished loops, and reflections on how a song moves from idea to shape.',
+	},
+];
+---
+
+<Page
+	title="Music"
+	description="A creative space for Logic Pro notes, emotional music ideas, and the process behind making songs."
+	eyebrow="Making music"
+	cards={cards}
+>
+	<p class="note">
+		This page will hold music sketches and process notes: not only finished tracks, but the small
+		decisions and sounds that make them possible.
+	</p>
+</Page>

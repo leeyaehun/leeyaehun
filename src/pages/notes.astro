@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+
+const cards = [
+	{
+		title: 'Learning reflections',
+		description:
+			'Short notes on what I am studying, what made sense, and what still needs more practice.',
+	},
+	{
+		title: 'Useful posts',
+		description:
+			'Practical writing that should help future me or someone else understand a topic faster.',
+	},
+	{
+		title: 'Personal essays',
+		description:
+			'Occasional longer thoughts on building, creating, taste, discipline, and everyday learning.',
+	},
+];
+---
+
+<Page
+	title="Notes"
+	description="Writing, learning reflections, and useful posts from the ongoing process of figuring things out."
+	eyebrow="Writing"
+	cards={cards}
+>
+	<p class="note">
+		Notes are the connective tissue of the site: small enough to publish while an idea is still
+		fresh, clear enough to be useful later.
+	</p>
+</Page>

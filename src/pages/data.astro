@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+
+const cards = [
+	{
+		title: 'SQL foundations',
+		description:
+			'Queries, joins, filtering, grouping, and the small habits that make data work easier to reason about.',
+	},
+	{
+		title: 'Python practice',
+		description:
+			'Notes from learning Python for analysis, cleaning data, exploring datasets, and building confidence.',
+	},
+	{
+		title: 'Learning journey',
+		description:
+			'A record of concepts that clicked, mistakes that taught something, and next topics to study.',
+	},
+];
+---
+
+<Page
+	title="Data"
+	description="A learning space for SQL, Python, and the practical steps of becoming more fluent with data."
+	eyebrow="Learning data"
+	cards={cards}
+>
+	<p class="note">
+		This page will collect data notes that are useful beyond the moment: simple examples, clear
+		explanations, and progress updates from the learning journey.
+	</p>
+</Page>

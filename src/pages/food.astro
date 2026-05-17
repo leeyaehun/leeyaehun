@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+
+const cards = [
+	{
+		title: 'Korean food in Dublin',
+		description:
+			'Experiments with familiar Korean flavors, available ingredients, and the adjustments that make them work.',
+	},
+	{
+		title: 'Home cooking notes',
+		description:
+			'Short records of recipes, substitutions, timing, taste, and what I would change next time.',
+	},
+	{
+		title: 'Meals worth keeping',
+		description:
+			'A small archive of dishes, places, and combinations that are worth remembering.',
+	},
+];
+---
+
+<Page
+	title="Food"
+	description="Korean food experiments in Dublin, cooking notes, and meals that deserve a second attempt."
+	eyebrow="Exploring food"
+	cards={cards}
+>
+	<p class="note">
+		Food writing here will stay practical and personal: what I cooked, what worked, what did not,
+		and which details made the meal feel right.
+	</p>
+</Page>

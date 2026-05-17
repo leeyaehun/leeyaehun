@@ -1,27 +1,34 @@
 ---
-import Layout from '../layouts/BlogPost.astro';
+import Page from '../layouts/Page.astro';
+
+const cards = [
+	{
+		title: 'Learning in public',
+		description:
+			'I use this site as a quiet record of what I am studying, building, cooking, and creating.',
+	},
+	{
+		title: 'Practical curiosity',
+		description:
+			'Data, software, food, and music all give me ways to notice patterns and make better decisions.',
+	},
+	{
+		title: 'Personal pace',
+		description:
+			'Some work will be polished, some will be notes in progress. The point is to keep the process visible.',
+	},
+];
 ---
 
-<Layout
-	title="About Yaehun Lee"
-	description="Yaehun Lee documents learning, projects, food, and music."
-	pubDate={new Date('May 17 2026')}
-	heroImage="/blog-placeholder-about.jpg"
+<Page
+	title="About"
+	description="I am Yaehun Lee. I document what I learn, build, cook, and create across data, projects, food, music, and notes."
+	eyebrow="Yaehun Lee"
+	cards={cards}
 >
-	<p>
-		I am Yaehun Lee. This site is where I document what I learn, build, cook, and create.
-		It is intentionally simple: a personal record of notes, projects, meals, music, and ideas
-		that are still taking shape.
+	<p class="note">
+		This website is intentionally clean and personal: a place for useful learning notes, small
+		project writeups, Korean food experiments in Dublin, emotional music sketches, and reflections
+		that are worth returning to.
 	</p>
-
-	<p>
-		My main interests sit around learning data, building small projects, exploring food, and
-		making music. I like work that feels practical and thoughtful, especially when it helps me
-		understand a subject more clearly.
-	</p>
-
-	<p>
-		The tone here is clean, personal, and warm. Some posts may be polished essays; others may
-		be working notes. The point is to keep showing the process, not only the finished output.
-	</p>
-</Layout>
+</Page>
