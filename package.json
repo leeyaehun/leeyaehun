@@ -16,9 +16,12 @@
 		"astro": "astro",
 		"build": "astro build",
 		"check": "astro build && tsc",
-		"deploy": "echo \"Cloudflare Pages deploys the static dist directory\"",
+		"deploy": "wrangler pages deploy dist --project-name=leeyaehun",
 		"dev": "astro dev",
 		"preview": "astro preview"
 	},
-	"type": "module"
+	"type": "module",
+	"devDependencies": {
+		"wrangler": "^4.92.0"
+	}
 }
