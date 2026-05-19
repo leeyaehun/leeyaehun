@@ -1,25 +1,9 @@
 ---
 import Page from '../layouts/Page.astro';
 import { readdirSync } from 'node:fs';
+import { translations } from '../i18n';
 
-const cards = [
-	{
-		title: 'Dublin kitchen lab',
-		description:
-			'Korean flavors, local groceries, late-night cravings, and the fun of making it work anyway.',
-	},
-	{
-		title: 'Plates with personality',
-		description:
-			'Photos, quick notes, sauce ideas, and meals that deserve a name before they disappear.',
-	},
-	{
-		title: 'Recipes in progress',
-		description:
-			'The tweaks, substitutions, timing, and tiny upgrades that turn an experiment into a keeper.',
-	},
-];
-
+const page = translations.en.pages.food;
 const photoFiles = readdirSync(new URL('../../public/photos/chef-lee', import.meta.url))
 	.filter((file) => /\.(jpe?g|png|webp|avif)$/i.test(file))
 	.sort();
@@ -40,63 +24,69 @@ Notes:
 ---
 
 <Page
-	title="Chef Lee"
-	description="Creative Korean food experiments in Dublin: bold plates, practical notes, and dishes I want to make again."
-	eyebrow="Kitchen experiments"
-	cards={cards}
+	title={page.title}
+	description={page.description}
+	eyebrow={page.eyebrow}
+	titleKey="pages.food.title"
+	descriptionKey="pages.food.description"
+	eyebrowKey="pages.food.eyebrow"
 >
-	<p class="mt-12 max-w-[var(--content)] border-t border-line pt-8 text-[1.05rem] leading-relaxed text-muted">
-		This is the photo-friendly corner of the site: home-cooked Korean ideas, Dublin ingredient
-		swaps, plating experiments, and the small details that make a meal feel alive.
-	</p>
+	<section class="chef-order" aria-labelledby="chef-order-title">
+		<div class="chef-order__copy">
+			<p data-i18n="pages.food.orderEyebrow">{page.orderEyebrow}</p>
+			<h2 id="chef-order-title" data-i18n="pages.food.orderTitle">{page.orderTitle}</h2>
+			<p data-i18n="pages.food.orderDescription">{page.orderDescription}</p>
+			<a class="button button--light" href={`mailto:${orderEmail}?subject=${orderSubject}&body=${orderBody}`} data-i18n="pages.food.orderCta">
+				{page.orderCta}
+			</a>
+		</div>
+		<div class="chef-order__contact">
+			<p data-i18n="pages.food.contactLabel">{page.contactLabel}</p>
+			<strong>{orderEmail}</strong>
+			<span data-i18n="pages.food.contactNote">{page.contactNote}</span>
+		</div>
+	</section>
 
-	<section
-		class="mt-12 overflow-hidden rounded-[24px] border border-line bg-ink text-surface shadow-soft"
-		aria-labelledby="chef-order-title"
-	>
-		<div class="grid gap-0 md:grid-cols-[1fr_0.9fr]">
-			<div class="p-6 md:p-8">
-				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-soft">
-					Small custom orders
-				</p>
-				<h2 id="chef-order-title" class="mb-4 text-[clamp(2rem,5vw,3.6rem)] leading-none text-surface">
-					Want a Chef Lee plate?
-				</h2>
-				<p class="mb-6 max-w-xl text-base leading-relaxed text-surface/75">
-					If something here looks good, email me the dish or photo you are interested in,
-					the date, and how many portions you want. I’ll reply with what is possible.
-				</p>
-				<a
-					class="inline-flex min-h-12 items-center justify-center rounded-lg border border-surface bg-surface px-5 text-sm font-bold text-ink no-underline hover:-translate-y-0.5 hover:text-brand-dark"
-					href={`mailto:${orderEmail}?subject=${orderSubject}&body=${orderBody}`}
-				>
-					Order by email
-				</a>
-			</div>
-			<div class="border-t border-surface/15 p-6 md:border-l md:border-t-0 md:p-8">
-				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-soft">Contact</p>
-				<p class="mb-2 text-xl text-surface">{orderEmail}</p>
-				<p class="m-0 text-sm leading-relaxed text-surface/65">
-					Phone number can be added here when you send the exact number you want public.
-				</p>
-			</div>
+	<section class="grid grid-cols-[0.75fr_1.25fr] gap-8 py-12 max-lg:grid-cols-1" aria-labelledby="experiments-title">
+		<h2 id="experiments-title" class="text-[clamp(2rem,5vw,3.4rem)] leading-none" data-i18n="pages.food.experimentsTitle">{page.experimentsTitle}</h2>
+		<div class="grid gap-4">
+			{
+				page.experiments.map((experiment, index) => (
+					<article class="food-experiment">
+						<span data-i18n={`pages.food.experiments.${index}.meta`}>{experiment.meta}</span>
+						<h3 data-i18n={`pages.food.experiments.${index}.title`}>{experiment.title}</h3>
+						<p data-i18n={`pages.food.experiments.${index}.description`}>{experiment.description}</p>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="rounded-card border border-line bg-surface p-6" aria-labelledby="journal-title">
+		<h2 id="journal-title" class="mb-6 text-[clamp(1.8rem,4vw,2.8rem)] leading-none" data-i18n="pages.food.journalTitle">{page.journalTitle}</h2>
+		<div class="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+			{
+				page.journal.map((entry, index) => (
+					<article class="border-t border-line pt-4">
+						<p class="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-brand" data-i18n={`pages.food.journal.${index}.date`}>{entry.date}</p>
+						<h3 class="mb-2 text-[1.15rem]" data-i18n={`pages.food.journal.${index}.title`}>{entry.title}</h3>
+						<p class="m-0 text-base leading-relaxed text-muted" data-i18n={`pages.food.journal.${index}.description`}>{entry.description}</p>
+					</article>
+				))
+			}
 		</div>
 	</section>
 
 	<section class="mt-12" aria-labelledby="chef-gallery-title">
 		<div class="mb-6 max-w-[var(--content)]">
-			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Gallery</p>
-			<h2 id="chef-gallery-title" class="mb-3 text-[clamp(2rem,5vw,3.4rem)] leading-none">
-				Food I made
-			</h2>
-			<p class="m-0 text-muted">
-				Photos first, stories later. Each dish will get a short explanation when the notes are ready.
-			</p>
+			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand" data-i18n="pages.food.galleryEyebrow">{page.galleryEyebrow}</p>
+			<h2 id="chef-gallery-title" class="mb-3 text-[clamp(2rem,5vw,3.4rem)] leading-none" data-i18n="pages.food.galleryTitle">{page.galleryTitle}</h2>
+			<p class="m-0 text-muted" data-i18n="pages.food.galleryDescription">{page.galleryDescription}</p>
 		</div>
 		<div class="columns-1 gap-4 sm:columns-2 lg:columns-3">
 			{
 				photoFiles.map((file, index) => (
-					<figure class="mb-4 break-inside-avoid overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_14px_35px_rgba(79,68,58,0.08)]">
+					<figure class="mb-4 break-inside-avoid overflow-hidden rounded-card border border-line bg-surface shadow-[0_14px_35px_rgba(79,68,58,0.08)]">
 						<img
 							class="block w-full rounded-none object-cover"
 							src={`/photos/chef-lee/${encodeURIComponent(file)}`}
@@ -105,9 +95,9 @@ Notes:
 						/>
 						<figcaption class="border-t border-line p-4">
 							<p class="mb-1 text-xs font-bold uppercase tracking-[0.12em] text-brand">
-								Plate {index + 1}
+								<span data-i18n="pages.food.plateLabel">{page.plateLabel}</span> {index + 1}
 							</p>
-							<p class="m-0 text-sm leading-relaxed text-muted">Explanation coming soon.</p>
+							<p class="m-0 text-sm leading-relaxed text-muted" data-i18n="pages.food.plateDescription">{page.plateDescription}</p>
 						</figcaption>
 					</figure>
 				))

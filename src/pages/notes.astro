@@ -1,33 +1,66 @@
 ---
 import Page from '../layouts/Page.astro';
+import { translations } from '../i18n';
 
-const cards = [
-	{
-		title: 'Learning reflections',
-		description:
-			'Short notes on what I am studying, what made sense, and what still needs more practice.',
-	},
-	{
-		title: 'Useful posts',
-		description:
-			'Practical writing that should help future me or someone else understand a topic faster.',
-	},
-	{
-		title: 'Personal essays',
-		description:
-			'Occasional longer thoughts on building, creating, taste, discipline, and everyday learning.',
-	},
-];
+const page = translations.en.pages.notes;
 ---
 
 <Page
-	title="Notes"
-	description="Writing, learning reflections, and useful posts from the ongoing process of figuring things out."
-	eyebrow="Writing"
-	cards={cards}
+	title={page.title}
+	description={page.description}
+	eyebrow={page.eyebrow}
+	titleKey="pages.notes.title"
+	descriptionKey="pages.notes.description"
+	eyebrowKey="pages.notes.eyebrow"
 >
-	<p class="mt-12 max-w-[var(--content)] border-t border-line pt-8 text-[1.05rem] leading-relaxed text-muted">
-		Notes are the connective tissue of the site: small enough to publish while an idea is still
-		fresh, clear enough to be useful later.
-	</p>
+	<section class="grid grid-cols-[0.78fr_1.22fr] gap-8 border-y border-line py-12 max-lg:grid-cols-1" aria-labelledby="featured-notes-title">
+		<div>
+			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand" data-i18n="pages.notes.featuredEyebrow">{page.featuredEyebrow}</p>
+			<h2 id="featured-notes-title" class="text-[clamp(2rem,5vw,3.4rem)] leading-none" data-i18n="pages.notes.featuredTitle">{page.featuredTitle}</h2>
+		</div>
+		<div class="grid gap-4">
+			{
+				page.featured.map((note, index) => (
+					<article class="editorial-note editorial-note--large">
+						<div>
+							<span data-i18n={`pages.notes.featured.${index}.date`}>{note.date}</span>
+							<span data-i18n={`pages.notes.featured.${index}.tag`}>{note.tag}</span>
+						</div>
+						<h3 data-i18n={`pages.notes.featured.${index}.title`}>{note.title}</h3>
+						<p data-i18n={`pages.notes.featured.${index}.description`}>{note.description}</p>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="grid grid-cols-[0.65fr_1.35fr] gap-8 py-12 max-lg:grid-cols-1" aria-labelledby="topics-title">
+		<h2 id="topics-title" class="text-[clamp(1.8rem,4vw,3rem)] leading-none" data-i18n="pages.notes.topicsTitle">{page.topicsTitle}</h2>
+		<div class="flex flex-wrap gap-2">
+			{
+				page.topics.map((topic, index) => (
+					<span class="rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold text-muted" data-i18n={`pages.notes.topics.${index}`}>
+						{topic}
+					</span>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="rounded-card border border-line bg-surface p-6" aria-labelledby="archive-title">
+		<h2 id="archive-title" class="mb-6 text-[clamp(1.8rem,4vw,3rem)] leading-none" data-i18n="pages.notes.archiveTitle">{page.archiveTitle}</h2>
+		<div class="grid gap-0">
+			{
+				page.archive.map((entry, index) => (
+					<article class="grid grid-cols-[140px_1fr] gap-5 border-t border-line py-5 max-sm:grid-cols-1">
+						<p class="m-0 text-xs font-bold uppercase tracking-[0.12em] text-brand" data-i18n={`pages.notes.archive.${index}.date`}>{entry.date}</p>
+						<div>
+							<h3 class="mb-2 text-[1.15rem]" data-i18n={`pages.notes.archive.${index}.title`}>{entry.title}</h3>
+							<p class="m-0 text-base leading-relaxed text-muted" data-i18n={`pages.notes.archive.${index}.summary`}>{entry.summary}</p>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</section>
 </Page>

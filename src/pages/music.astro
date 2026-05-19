@@ -1,33 +1,56 @@
 ---
 import Page from '../layouts/Page.astro';
+import { translations } from '../i18n';
 
-const cards = [
-	{
-		title: 'Logic Pro',
-		description:
-			'Notes from arranging, recording, editing, and learning the tools that shape a track.',
-	},
-	{
-		title: 'Emotional music',
-		description:
-			'Ideas that start from feeling first: harmony, texture, melody, and atmosphere.',
-	},
-	{
-		title: 'Creative process',
-		description:
-			'Sketches, references, unfinished loops, and reflections on how a song moves from idea to shape.',
-	},
-];
+const page = translations.en.pages.music;
 ---
 
 <Page
-	title="Music"
-	description="A creative space for Logic Pro notes, emotional music ideas, and the process behind making songs."
-	eyebrow="Making music"
-	cards={cards}
+	title={page.title}
+	description={page.description}
+	eyebrow={page.eyebrow}
+	titleKey="pages.music.title"
+	descriptionKey="pages.music.description"
+	eyebrowKey="pages.music.eyebrow"
 >
-	<p class="mt-12 max-w-[var(--content)] border-t border-line pt-8 text-[1.05rem] leading-relaxed text-muted">
-		This page will hold music sketches and process notes: not only finished tracks, but the small
-		decisions and sounds that make them possible.
-	</p>
+	<section class="music-board" aria-labelledby="sketches-title">
+		<div class="music-board__intro">
+			<p data-i18n="pages.music.sketchesEyebrow">{page.sketchesEyebrow}</p>
+			<h2 id="sketches-title" data-i18n="pages.music.sketchesTitle">{page.sketchesTitle}</h2>
+		</div>
+		<div class="music-board__sketches">
+			{
+				page.sketches.map((sketch, index) => (
+					<article class="music-sketch">
+						<div class="wave-lines" aria-hidden="true">
+							<span></span><span></span><span></span><span></span><span></span>
+						</div>
+						<p data-i18n={`pages.music.sketches.${index}.mood`}>{sketch.mood}</p>
+						<h3 data-i18n={`pages.music.sketches.${index}.title`}>{sketch.title}</h3>
+						<span data-i18n={`pages.music.sketches.${index}.description`}>{sketch.description}</span>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="grid grid-cols-[0.85fr_1.15fr] gap-8 py-12 max-lg:grid-cols-1" aria-labelledby="music-process-title">
+		<h2 id="music-process-title" class="text-[clamp(1.8rem,4vw,3rem)] leading-none" data-i18n="pages.music.processTitle">{page.processTitle}</h2>
+		<ol class="m-0 grid list-decimal gap-3 pl-5 text-muted">
+			{
+				page.process.map((item, index) => (
+					<li class="rounded-card border border-line bg-surface p-4 pl-5 text-base leading-relaxed" data-i18n={`pages.music.process.${index}`}>
+						{item}
+					</li>
+				))
+			}
+		</ol>
+	</section>
+
+	<section class="contact-panel" aria-labelledby="track-format-title">
+		<div>
+			<h2 id="track-format-title" class="mb-3 text-[clamp(1.8rem,4vw,3rem)] leading-none" data-i18n="pages.music.archiveTitle">{page.archiveTitle}</h2>
+			<p class="m-0 text-[1.05rem] leading-relaxed text-muted" data-i18n="pages.music.archiveDescription">{page.archiveDescription}</p>
+		</div>
+	</section>
 </Page>

@@ -1,33 +1,80 @@
 ---
 import Page from '../layouts/Page.astro';
+import { translations } from '../i18n';
 
-const cards = [
-	{
-		title: 'Personal website',
-		description:
-			'The first home base: a static Astro site for writing, learning, experiments, and creative work.',
-	},
-	{
-		title: 'SQL learning',
-		description:
-			'A practical project track for turning SQL lessons into examples, notes, and small challenges.',
-	},
-	{
-		title: 'Future data projects',
-		description:
-			'Room for dashboards, analysis writeups, cleaned datasets, and tools that make learning visible.',
-	},
+const page = translations.en.pages.projects;
+const links = [
+	{ primary: '/', secondary: 'https://github.com/leeyaehun' },
+	{ primary: '/data', secondary: '/notes' },
+	{ primary: '/food', secondary: '/food#chef-gallery-title' },
 ];
 ---
 
 <Page
-	title="Projects"
-	description="A place for small builds, learning projects, and future data work that turns ideas into something concrete."
-	eyebrow="Building projects"
-	cards={cards}
+	title={page.title}
+	description={page.description}
+	eyebrow={page.eyebrow}
+	titleKey="pages.projects.title"
+	descriptionKey="pages.projects.description"
+	eyebrowKey="pages.projects.eyebrow"
 >
-	<p class="mt-12 max-w-[var(--content)] border-t border-line pt-8 text-[1.05rem] leading-relaxed text-muted">
-		Projects here can be modest. The goal is to document the idea, the decisions, the finished
-		shape, and what I learned by making it.
-	</p>
+	<section class="border-y border-line py-12" aria-labelledby="case-title">
+		<div class="mb-8 flex items-end justify-between gap-6 max-md:block">
+			<div>
+				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand" data-i18n="pages.projects.caseStudyLabel">{page.caseStudyLabel}</p>
+				<h2 id="case-title" class="m-0 text-[clamp(2rem,5vw,3.4rem)] leading-none" data-i18n="pages.projects.caseStudyTitle">{page.caseStudyTitle}</h2>
+			</div>
+		</div>
+		<div class="grid gap-5">
+			{
+				page.projects.map((project, index) => (
+					<article class="project-case">
+						<div class="project-case__summary">
+							<span data-i18n={`pages.projects.projects.${index}.status`}>{project.status}</span>
+							<h3 data-i18n={`pages.projects.projects.${index}.title`}>{project.title}</h3>
+							<div class="project-case__actions">
+								<a class="button button--primary" href={links[index].primary} data-i18n={`pages.projects.projects.${index}.primaryCta`}>
+									{project.primaryCta}
+								</a>
+								<a class="button button--secondary" href={links[index].secondary} target={links[index].secondary.startsWith('http') ? '_blank' : undefined} rel={links[index].secondary.startsWith('http') ? 'noreferrer' : undefined} data-i18n={`pages.projects.projects.${index}.secondaryCta`}>
+									{project.secondaryCta}
+								</a>
+							</div>
+						</div>
+						<dl class="project-case__details">
+							<div>
+								<dt data-i18n="pages.projects.labels.problem">{page.labels.problem}</dt>
+								<dd data-i18n={`pages.projects.projects.${index}.problem`}>{project.problem}</dd>
+							</div>
+							<div>
+								<dt data-i18n="pages.projects.labels.approach">{page.labels.approach}</dt>
+								<dd data-i18n={`pages.projects.projects.${index}.solution`}>{project.solution}</dd>
+							</div>
+							<div>
+								<dt data-i18n="pages.projects.labels.tools">{page.labels.tools}</dt>
+								<dd data-i18n={`pages.projects.projects.${index}.tools`}>{project.tools}</dd>
+							</div>
+							<div>
+								<dt data-i18n="pages.projects.labels.learned">{page.labels.learned}</dt>
+								<dd data-i18n={`pages.projects.projects.${index}.learned`}>{project.learned}</dd>
+							</div>
+						</dl>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="grid grid-cols-[0.8fr_1.2fr] gap-8 py-12 max-lg:grid-cols-1" aria-labelledby="process-title">
+		<h2 id="process-title" class="text-[clamp(1.8rem,4vw,3rem)] leading-none" data-i18n="pages.projects.processTitle">{page.processTitle}</h2>
+		<ul class="m-0 grid list-none grid-cols-5 gap-3 p-0 max-lg:grid-cols-2 max-sm:grid-cols-1">
+			{
+				page.process.map((item, index) => (
+					<li class="rounded-card border border-line bg-surface p-4 text-sm font-bold leading-snug text-ink" data-i18n={`pages.projects.process.${index}`}>
+						{item}
+					</li>
+				))
+			}
+		</ul>
+	</section>
 </Page>
