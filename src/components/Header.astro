@@ -1,30 +1,56 @@
 ---
 import HeaderLink from './HeaderLink.astro';
 import { SITE_TITLE } from '../consts';
+import { defaultLanguage, languages, translations } from '../i18n';
 
 const navItems = [
-	{ href: '/', label: 'Home' },
-	{ href: '/about', label: 'About' },
-	{ href: '/services', label: 'Services' },
-	{ href: '/data', label: 'Data' },
-	{ href: '/projects', label: 'Projects' },
-	{ href: '/food', label: 'Chef Lee' },
-	{ href: '/music', label: 'Music' },
-	{ href: '/notes', label: 'Notes' },
+	{ href: '/', label: 'Home', i18nKey: 'nav.home' },
+	{ href: '/about', label: 'About', i18nKey: 'nav.about' },
+	{ href: '/services', label: 'Services', i18nKey: 'nav.services' },
+	{ href: '/data', label: 'Data', i18nKey: 'nav.data' },
+	{ href: '/projects', label: 'Projects', i18nKey: 'nav.projects' },
+	{ href: '/food', label: 'Chef Lee', i18nKey: 'nav.food' },
+	{ href: '/music', label: 'Music', i18nKey: 'nav.music' },
+	{ href: '/notes', label: 'Notes', i18nKey: 'nav.notes' },
 ];
 ---
 
-<header class="border-b border-line/80 bg-page/90 px-4 py-3 backdrop-blur-md">
-	<nav class="mx-auto flex max-w-[var(--container)] items-center justify-between gap-4 max-md:flex-col max-md:items-start">
+<header class="sticky top-0 z-30 border-b border-line/80 bg-page/90 px-4 py-3 backdrop-blur-xl">
+	<nav class="mx-auto flex max-w-[var(--container)] items-center justify-between gap-4 max-lg:flex-wrap">
 		<h2 class="m-0 whitespace-nowrap pr-0 text-base max-md:pr-20">
 			<a class="text-ink no-underline hover:text-brand" href="/">{SITE_TITLE}</a>
 		</h2>
-		<div class="flex flex-1 flex-wrap justify-center gap-x-3 gap-y-1 max-md:justify-start">
-			{navItems.map((item) => <HeaderLink href={item.href}>{item.label}</HeaderLink>)}
+		<div class="flex flex-1 flex-wrap justify-center gap-x-3 gap-y-1 max-lg:order-3 max-lg:basis-full max-lg:justify-start">
+			{
+				navItems.map((item) => (
+					<HeaderLink href={item.href} data-i18n={item.i18nKey}>
+						{item.label}
+					</HeaderLink>
+				))
+			}
 		</div>
-		<div class="flex items-center gap-1 max-md:absolute max-md:right-4 max-md:top-3">
+		<div class="flex items-center gap-2 max-md:absolute max-md:right-4 max-md:top-3">
+			<div
+				class="language-toggle"
+				role="group"
+				aria-label="Select language"
+				data-i18n-aria-label="nav.languageLabel"
+			>
+				{
+					languages.map((language) => (
+						<button
+							type="button"
+							class="language-toggle__button"
+							data-language-option={language}
+							aria-pressed={language === defaultLanguage ? 'true' : 'false'}
+						>
+							{language.toUpperCase()}
+						</button>
+					))
+				}
+			</div>
 			<a
-				class="flex p-1 text-muted no-underline hover:text-ink"
+				class="flex p-1 text-muted no-underline hover:text-ink max-sm:hidden"
 				href="https://github.com/leeyaehun"
 				target="_blank"
 				rel="noreferrer"
@@ -38,7 +64,7 @@ const navItems = [
 				>
 			</a>
 			<a
-				class="flex p-1 text-muted no-underline hover:text-ink"
+				class="flex p-1 text-muted no-underline hover:text-ink max-sm:hidden"
 				href="https://www.linkedin.com/in/leeyaehun/"
 				target="_blank"
 				rel="noreferrer"
@@ -54,3 +80,74 @@ const navItems = [
 		</div>
 	</nav>
 </header>
+
+<script define:vars={{ defaultLanguage, translations }}>
+	const storageKey = 'leeyaehun.language';
+	const supportedLanguages = Object.keys(translations);
+
+	const getTranslation = (language, key) =>
+		key.split('.').reduce((value, part) => value?.[part], translations[language]);
+
+	const getStoredLanguage = () => {
+		try {
+			const storedLanguage = window.localStorage.getItem(storageKey);
+			return supportedLanguages.includes(storedLanguage) ? storedLanguage : defaultLanguage;
+		} catch {
+			return defaultLanguage;
+		}
+	};
+
+	const applyLanguage = (language) => {
+		const activeLanguage = supportedLanguages.includes(language) ? language : defaultLanguage;
+		document.documentElement.lang = activeLanguage;
+
+		document.querySelectorAll('[data-i18n]').forEach((element) => {
+			const key = element.getAttribute('data-i18n');
+			const value = key ? getTranslation(activeLanguage, key) : undefined;
+			if (typeof value === 'string') {
+				element.textContent = value;
+			}
+		});
+
+		document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+			const key = element.getAttribute('data-i18n-aria-label');
+			const value = key ? getTranslation(activeLanguage, key) : undefined;
+			if (typeof value === 'string') {
+				element.setAttribute('aria-label', value);
+			}
+		});
+
+		document.querySelectorAll('[data-language-option]').forEach((button) => {
+			const isActive = button.getAttribute('data-language-option') === activeLanguage;
+			button.setAttribute('aria-pressed', String(isActive));
+		});
+	};
+
+	const persistLanguage = (language) => {
+		try {
+			window.localStorage.setItem(storageKey, language);
+		} catch {
+			/* localStorage can be unavailable in private browsing contexts. */
+		}
+	};
+
+	const initLanguageSwitch = () => {
+		const currentLanguage = getStoredLanguage();
+		applyLanguage(currentLanguage);
+
+		document.querySelectorAll('[data-language-option]').forEach((button) => {
+			button.addEventListener('click', () => {
+				const language = button.getAttribute('data-language-option');
+				if (!language) return;
+				persistLanguage(language);
+				applyLanguage(language);
+			});
+		});
+	};
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initLanguageSwitch, { once: true });
+	} else {
+		initLanguageSwitch();
+	}
+</script>

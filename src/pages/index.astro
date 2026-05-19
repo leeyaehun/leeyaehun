@@ -3,218 +3,332 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { defaultLanguage, translations } from '../i18n';
 
-const buildingItems = [
+const home = translations.en.home;
+
+const categoryItems = [
 	{
-		title: 'Data Journey',
-		description: 'Learning SQL, Python, and the habits that turn raw information into useful insight.',
+		id: 'data',
 		href: '/data',
+		labelKey: 'home.categories.dataLabel',
+		titleKey: 'home.categories.dataTitle',
+		descriptionKey: 'home.categories.dataDescription',
+		metaKey: 'home.categories.dataMeta',
+		label: home.categories.dataLabel,
+		title: home.categories.dataTitle,
+		description: home.categories.dataDescription,
+		meta: home.categories.dataMeta,
 	},
 	{
-		title: 'Projects',
-		description: 'Building small, practical things that make learning visible and easier to revisit.',
+		id: 'projects',
 		href: '/projects',
+		labelKey: 'home.categories.projectsLabel',
+		titleKey: 'home.categories.projectsTitle',
+		descriptionKey: 'home.categories.projectsDescription',
+		metaKey: 'home.categories.projectsMeta',
+		label: home.categories.projectsLabel,
+		title: home.categories.projectsTitle,
+		description: home.categories.projectsDescription,
+		meta: home.categories.projectsMeta,
 	},
 	{
-		title: 'Korean Food Experiments',
-		description: 'Testing Korean flavors, recipes, and ingredient swaps from a kitchen in Dublin.',
+		id: 'food',
 		href: '/food',
+		labelKey: 'home.categories.foodLabel',
+		titleKey: 'home.categories.foodTitle',
+		descriptionKey: 'home.categories.foodDescription',
+		metaKey: 'home.categories.foodMeta',
+		label: home.categories.foodLabel,
+		title: home.categories.foodTitle,
+		description: home.categories.foodDescription,
+		meta: home.categories.foodMeta,
 	},
 	{
-		title: 'Music & Creative Work',
-		description: 'Sketching emotional music ideas, Logic Pro notes, and the creative process behind them.',
+		id: 'music',
 		href: '/music',
+		labelKey: 'home.categories.musicLabel',
+		titleKey: 'home.categories.musicTitle',
+		descriptionKey: 'home.categories.musicDescription',
+		metaKey: 'home.categories.musicMeta',
+		label: home.categories.musicLabel,
+		title: home.categories.musicTitle,
+		description: home.categories.musicDescription,
+		meta: home.categories.musicMeta,
+	},
+	{
+		id: 'notes',
+		href: '/notes',
+		labelKey: 'home.categories.notesLabel',
+		titleKey: 'home.categories.notesTitle',
+		descriptionKey: 'home.categories.notesDescription',
+		metaKey: 'home.categories.notesMeta',
+		label: home.categories.notesLabel,
+		title: home.categories.notesTitle,
+		description: home.categories.notesDescription,
+		meta: home.categories.notesMeta,
 	},
 ];
 
 const featuredProjects = [
 	{
-		title: 'Personal Website',
-		description:
-			'A lightweight Astro home for learning notes, project logs, food experiments, and music sketches.',
 		href: '/projects',
+		titleKey: 'home.featured.personalWebsiteTitle',
+		descriptionKey: 'home.featured.personalWebsiteDescription',
+		title: home.featured.personalWebsiteTitle,
+		description: home.featured.personalWebsiteDescription,
+		accent: 'projects',
 	},
 	{
-		title: 'SQL Learning Journey',
-		description:
-			'A growing record of SQL practice, query patterns, and small exercises that build fluency.',
 		href: '/data',
+		titleKey: 'home.featured.sqlTitle',
+		descriptionKey: 'home.featured.sqlDescription',
+		title: home.featured.sqlTitle,
+		description: home.featured.sqlDescription,
+		accent: 'data',
 	},
 	{
-		title: 'Korean Food in Dublin Experiment',
-		description:
-			'Cooking notes on Korean dishes, local ingredients, substitutions, and meals worth repeating.',
 		href: '/food',
+		titleKey: 'home.featured.foodTitle',
+		descriptionKey: 'home.featured.foodDescription',
+		title: home.featured.foodTitle,
+		description: home.featured.foodDescription,
+		accent: 'food',
 	},
 ];
 
 const latestNotes = [
 	{
-		title: 'Why I’m building this site',
-		description: 'A personal place to keep the process visible across data, projects, food, and music.',
 		href: '/notes',
+		titleKey: 'home.notes.firstTitle',
+		descriptionKey: 'home.notes.firstDescription',
+		title: home.notes.firstTitle,
+		description: home.notes.firstDescription,
 	},
 	{
-		title: 'My data learning journey begins',
-		description: 'Starting with SQL and Python, then turning practice into notes that are useful later.',
 		href: '/data',
+		titleKey: 'home.notes.secondTitle',
+		descriptionKey: 'home.notes.secondDescription',
+		title: home.notes.secondTitle,
+		description: home.notes.secondDescription,
 	},
 	{
-		title: 'Exploring Korean food ideas in Dublin',
-		description: 'A practical record of flavors, recipes, and experiments shaped by what is available here.',
 		href: '/food',
+		titleKey: 'home.notes.thirdTitle',
+		descriptionKey: 'home.notes.thirdDescription',
+		title: home.notes.thirdTitle,
+		description: home.notes.thirdDescription,
 	},
 ];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={defaultLanguage}>
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
-		<main class="mx-auto w-[min(var(--container),calc(100%-2rem))] px-4 py-16 max-lg:w-[min(760px,calc(100%-2rem))] max-sm:w-[min(100%,calc(100%-1rem))] max-sm:px-2">
-			<section
-				class="grid min-h-[520px] grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)] items-end gap-12 py-12 pb-20 max-lg:min-h-0 max-lg:grid-cols-1 max-lg:pt-8"
-				aria-labelledby="hero-title"
-			>
-				<div>
-					<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Personal portfolio</p>
-					<h1 id="hero-title" class="mb-5 max-w-[9ch] text-[clamp(4.5rem,12vw,9rem)] leading-[0.9] max-sm:text-[4rem]">
-						Yaehun Lee
-					</h1>
-					<p class="m-0 max-w-[720px] text-[clamp(1.35rem,3vw,2.15rem)] leading-snug text-muted">
-						Learning data, building projects, exploring food, and making music.
+		<main class="home-shell">
+			<section class="home-hero" aria-labelledby="hero-title">
+				<div class="hero-copy">
+					<p class="section-kicker" data-i18n="home.hero.eyebrow">{home.hero.eyebrow}</p>
+					<h1 id="hero-title" class="hero-title" data-i18n="home.hero.title">{home.hero.title}</h1>
+					<p class="hero-statement">
+						<span data-i18n="home.hero.lineOneLead">{home.hero.lineOneLead}</span>
+						<strong class="text-data" data-i18n="home.hero.dataWord">{home.hero.dataWord}</strong>.
+						<span data-i18n="home.hero.lineOneEnd">{home.hero.lineOneEnd}</span>
+						<strong class="text-projects" data-i18n="home.hero.projectsWord">{home.hero.projectsWord}</strong>.
+						<br />
+						<span data-i18n="home.hero.lineTwoLead">{home.hero.lineTwoLead}</span>
+						<strong class="text-food" data-i18n="home.hero.foodWord">{home.hero.foodWord}</strong>.
+						<span data-i18n="home.hero.lineTwoEnd">{home.hero.lineTwoEnd}</span>
+						<strong class="text-music" data-i18n="home.hero.musicWord">{home.hero.musicWord}</strong>.
 					</p>
-					<div class="mt-8 flex flex-wrap gap-3 max-sm:flex-col">
-						<a
-							class="inline-flex min-h-12 items-center justify-center rounded-lg border border-ink bg-ink px-5 text-sm font-bold text-surface no-underline hover:-translate-y-0.5 hover:text-surface max-sm:w-full"
-							href="/projects"
-						>
-							View Projects
+					<p class="hero-intro" data-i18n="home.hero.intro">{home.hero.intro}</p>
+					<div class="hero-actions">
+						<a class="button button--primary" href="/projects" data-i18n="home.hero.primaryCta">
+							{home.hero.primaryCta}
 						</a>
-						<a
-							class="inline-flex min-h-12 items-center justify-center rounded-lg border border-ink bg-surface px-5 text-sm font-bold text-ink no-underline hover:-translate-y-0.5 hover:text-ink max-sm:w-full"
-							href="/notes"
-						>
-							Read Notes
+						<a class="button button--secondary" href="/notes" data-i18n="home.hero.secondaryCta">
+							{home.hero.secondaryCta}
+						</a>
+					</div>
+					<div class="hero-socials" aria-label="Social links">
+						<a href="https://github.com/leeyaehun" target="_blank" rel="noreferrer">
+							<span class="sr-only">GitHub</span>
+							<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+						</a>
+						<a href="https://www.linkedin.com/in/leeyaehun/" target="_blank" rel="noreferrer">
+							<span class="sr-only">LinkedIn</span>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14ZM8.34 17.34V10.3H6v7.04h2.34ZM7.17 9.34c.75 0 1.36-.61 1.36-1.36 0-.75-.61-1.36-1.36-1.36-.76 0-1.37.61-1.37 1.36 0 .75.61 1.36 1.37 1.36Zm10.17 8v-3.86c0-2.06-1.1-3.02-2.58-3.02-1.19 0-1.72.65-2.02 1.11V10.3h-2.34v7.04h2.34v-3.9c0-.21.02-.42.08-.57.17-.42.56-.86 1.22-.86.86 0 1.2.65 1.2 1.61v3.72h2.1Z"></path></svg>
+						</a>
+						<a href="mailto:hello@leeyaehun.com">
+							<span class="sr-only">Email</span>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm0 2v.36l8 5.34 8-5.34V7H4Zm0 2.76V17h16V9.76l-7.45 4.97a1 1 0 0 1-1.1 0L4 9.76Z"></path></svg>
 						</a>
 					</div>
 				</div>
-				<aside class="rounded-[18px] border border-line bg-surface p-6 shadow-soft" aria-label="Homepage summary">
-					<p class="mb-6 text-xl leading-snug text-ink">I document what I learn, build, cook, and create.</p>
-					<ul class="m-0 grid list-none gap-3 p-0">
-						<li class="border-t border-line pt-3 text-sm text-muted">SQL and Python practice</li>
-						<li class="border-t border-line pt-3 text-sm text-muted">Static web projects</li>
-						<li class="border-t border-line pt-3 text-sm text-muted">Korean food in Dublin</li>
-						<li class="border-t border-line pt-3 text-sm text-muted">Logic Pro sketches</li>
-					</ul>
+
+				<aside class="hero-board" aria-label="Homepage summary">
+					<div class="hero-board__header">
+						<p data-i18n="home.hero.summaryTitle">{home.hero.summaryTitle}</p>
+					</div>
+					<div class="hero-board__visual" aria-hidden="true">
+						<div class="signal-card signal-card--data">
+							<span></span><span></span><span></span><span></span>
+						</div>
+						<div class="signal-card signal-card--food">
+							<img src="/photos/chef-lee/IMG_6695.JPG" alt="" loading="eager" />
+						</div>
+						<div class="signal-card signal-card--music">
+							<span></span><span></span><span></span><span></span><span></span>
+						</div>
+					</div>
+					<dl class="hero-board__list">
+						<div>
+							<dt data-i18n="home.hero.summaryData">{home.hero.summaryData}</dt>
+							<dd data-i18n="home.hero.summaryDataValue">{home.hero.summaryDataValue}</dd>
+						</div>
+						<div>
+							<dt data-i18n="home.hero.summaryBuild">{home.hero.summaryBuild}</dt>
+							<dd data-i18n="home.hero.summaryBuildValue">{home.hero.summaryBuildValue}</dd>
+						</div>
+						<div>
+							<dt data-i18n="home.hero.summaryFood">{home.hero.summaryFood}</dt>
+							<dd data-i18n="home.hero.summaryFoodValue">{home.hero.summaryFoodValue}</dd>
+						</div>
+						<div>
+							<dt data-i18n="home.hero.summaryMusic">{home.hero.summaryMusic}</dt>
+							<dd data-i18n="home.hero.summaryMusicValue">{home.hero.summaryMusicValue}</dd>
+						</div>
+					</dl>
 				</aside>
 			</section>
 
-			<section class="mt-20" aria-labelledby="building-title">
-				<div class="mb-6 max-w-[700px]">
-					<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Now</p>
-					<h2 id="building-title" class="mb-3 text-[clamp(2.1rem,5vw,3.5rem)] leading-none">What I’m building</h2>
+			<section class="home-section category-showcase" aria-labelledby="categories-title">
+				<div class="section-heading">
+					<p class="section-kicker" data-i18n="home.categories.eyebrow">{home.categories.eyebrow}</p>
+					<h2 id="categories-title" data-i18n="home.categories.title">{home.categories.title}</h2>
+					<p data-i18n="home.categories.description">{home.categories.description}</p>
 				</div>
-				<div class="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+
+				<div class="category-grid">
 					{
-						buildingItems.map((item) => (
-							<a
-								class="block min-h-60 rounded-card border border-line bg-surface p-5 text-muted no-underline hover:-translate-y-0.5 hover:border-ink/40 hover:text-ink hover:shadow-soft max-sm:min-h-0"
-								href={item.href}
-							>
-								<h3 class="mb-3 text-[1.18rem] text-ink">{item.title}</h3>
-								<p class="m-0 text-base leading-relaxed">{item.description}</p>
+						categoryItems.map((item) => (
+							<a class={`category-card category-card--${item.id}`} href={item.href}>
+								<div class="category-card__visual" aria-hidden="true">
+									{item.id === 'data' && (
+										<div class="data-visual">
+											<span></span><span></span><span></span><span></span><span></span>
+											<i></i><i></i><i></i>
+										</div>
+									)}
+									{item.id === 'projects' && (
+										<div class="project-visual">
+											<span></span><span></span><span></span><span></span>
+										</div>
+									)}
+									{item.id === 'food' && (
+										<div class="food-visual">
+											<img src="/photos/chef-lee/IMG_5388.PNG" alt="" loading="lazy" />
+										</div>
+									)}
+									{item.id === 'music' && (
+										<div class="music-visual">
+											<span></span><span></span><span></span><span></span><span></span><span></span>
+										</div>
+									)}
+									{item.id === 'notes' && (
+										<div class="notes-visual">
+											<span></span><span></span><span></span><span></span>
+										</div>
+									)}
+								</div>
+								<div class="category-card__body">
+									<p class="category-card__label" data-i18n={item.labelKey}>{item.label}</p>
+									<h3 data-i18n={item.titleKey}>{item.title}</h3>
+									<p data-i18n={item.descriptionKey}>{item.description}</p>
+								</div>
+								<div class="category-card__footer">
+									<span data-i18n={item.metaKey}>{item.meta}</span>
+									<strong data-i18n="home.categories.cta">{home.categories.cta}</strong>
+								</div>
 							</a>
 						))
 					}
 				</div>
 			</section>
 
-			<section
-				class="mt-20 grid grid-cols-[minmax(0,0.85fr)_minmax(320px,1.15fr)] items-start gap-8 max-lg:grid-cols-1"
-				aria-labelledby="projects-title"
-			>
-				<div class="sticky top-8 mb-6 max-w-[700px] max-lg:static">
-					<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Selected work</p>
-					<h2 id="projects-title" class="mb-3 text-[clamp(2.1rem,5vw,3.5rem)] leading-none">Featured Projects</h2>
-					<p class="m-0 text-[1.05rem] leading-relaxed text-muted">
-						Small, useful projects that connect learning with a concrete output. Some are
-						finished, some are deliberately in progress.
-					</p>
+			<section class="work-section" aria-labelledby="projects-title">
+				<div class="section-heading section-heading--sticky">
+					<p class="section-kicker" data-i18n="home.featured.eyebrow">{home.featured.eyebrow}</p>
+					<h2 id="projects-title" data-i18n="home.featured.title">{home.featured.title}</h2>
+					<p data-i18n="home.featured.description">{home.featured.description}</p>
 				</div>
-				<div class="grid gap-4">
+
+				<div class="featured-list">
 					{
-						featuredProjects.map((project) => (
-							<a
-								class="block rounded-card border border-line bg-surface p-6 text-muted no-underline hover:-translate-y-0.5 hover:border-ink/40 hover:text-ink hover:shadow-soft"
-								href={project.href}
-							>
-								<span class="mb-4 inline-block text-xs font-bold uppercase tracking-[0.12em] text-brand">Project</span>
-								<h3 class="mb-3 text-[1.18rem] text-ink">{project.title}</h3>
-								<p class="m-0 text-base leading-relaxed">{project.description}</p>
+						featuredProjects.map((project, index) => (
+							<a class={`featured-card featured-card--${project.accent}`} href={project.href}>
+								<span class="featured-card__number">{String(index + 1).padStart(2, '0')}</span>
+								<div>
+									<p class="featured-card__label" data-i18n="home.featured.label">{home.featured.label}</p>
+									<h3 data-i18n={project.titleKey}>{project.title}</h3>
+									<p data-i18n={project.descriptionKey}>{project.description}</p>
+								</div>
 							</a>
 						))
 					}
 				</div>
 			</section>
 
-			<section class="mt-20" aria-labelledby="notes-title">
-				<div class="mb-6 max-w-[700px]">
-					<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Writing</p>
-					<h2 id="notes-title" class="mb-3 text-[clamp(2.1rem,5vw,3.5rem)] leading-none">Latest Notes</h2>
+			<section class="home-section" aria-labelledby="notes-title">
+				<div class="section-heading">
+					<p class="section-kicker" data-i18n="home.notes.eyebrow">{home.notes.eyebrow}</p>
+					<h2 id="notes-title" data-i18n="home.notes.title">{home.notes.title}</h2>
+					<p data-i18n="home.notes.description">{home.notes.description}</p>
 				</div>
-				<div class="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+
+				<div class="notes-grid">
 					{
 						latestNotes.map((note) => (
-							<a
-								class="block min-h-[210px] rounded-card border border-line bg-surface p-5 text-muted no-underline hover:-translate-y-0.5 hover:border-ink/40 hover:text-ink hover:shadow-soft max-sm:min-h-0"
-								href={note.href}
-							>
-								<h3 class="mb-3 text-[1.18rem] text-ink">{note.title}</h3>
-								<p class="m-0 text-base leading-relaxed">{note.description}</p>
+							<a class="note-card" href={note.href}>
+								<h3 data-i18n={note.titleKey}>{note.title}</h3>
+								<p data-i18n={note.descriptionKey}>{note.description}</p>
 							</a>
 						))
 					}
 				</div>
 			</section>
 
-			<section
-				class="mt-20 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-8 rounded-[18px] border border-line bg-surface p-8 shadow-[0_14px_35px_rgba(79,68,58,0.08)] max-lg:grid-cols-1 max-sm:p-5"
-				aria-labelledby="contact-title"
-			>
+			<section class="contact-panel" aria-labelledby="contact-title">
 				<div>
-					<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Contact</p>
-					<h2 id="contact-title" class="mb-3 text-[clamp(2.1rem,5vw,3.5rem)] leading-none">Let’s connect.</h2>
-					<p class="m-0 text-[1.05rem] leading-relaxed text-muted">
-						I’m using this site to keep learning visible. For projects, notes, or creative work,
-						these are the best places to find me.
-					</p>
+					<p class="section-kicker" data-i18n="home.contact.eyebrow">{home.contact.eyebrow}</p>
+					<h2 id="contact-title" data-i18n="home.contact.title">{home.contact.title}</h2>
+					<p data-i18n="home.contact.description">{home.contact.description}</p>
 				</div>
-				<div class="flex flex-wrap justify-end gap-3 max-lg:justify-start">
+				<div class="contact-actions">
 					<a
-						class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-page px-4 text-sm font-bold text-muted no-underline hover:-translate-y-0.5 hover:border-ink/40 hover:text-ink hover:shadow-soft"
+						class="button button--secondary"
 						href="https://www.linkedin.com/in/leeyaehun/"
 						target="_blank"
 						rel="noreferrer"
+						data-i18n="home.contact.linkedin"
 					>
-						LinkedIn
+						{home.contact.linkedin}
 					</a>
 					<a
-						class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-page px-4 text-sm font-bold text-muted no-underline hover:-translate-y-0.5 hover:border-ink/40 hover:text-ink hover:shadow-soft"
+						class="button button--secondary"
 						href="https://github.com/leeyaehun"
 						target="_blank"
 						rel="noreferrer"
+						data-i18n="home.contact.github"
 					>
-						GitHub
+						{home.contact.github}
 					</a>
-					<a
-						class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-page px-4 text-sm font-bold text-muted no-underline hover:-translate-y-0.5 hover:border-ink/40 hover:text-ink hover:shadow-soft"
-						href="mailto:hello@leeyaehun.com"
-					>
-						Email
+					<a class="button button--primary" href="mailto:hello@leeyaehun.com" data-i18n="home.contact.email">
+						{home.contact.email}
 					</a>
 				</div>
 			</section>
