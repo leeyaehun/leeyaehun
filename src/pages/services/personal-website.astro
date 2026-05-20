@@ -1,0 +1,151 @@
+---
+import Page from '../../layouts/Page.astro';
+
+const screenshotRoot = '/services/personal-website';
+
+const works = [
+	{
+		status: 'Mobile app concept',
+		title: 'Marketplace App Refresh',
+		description:
+			'A cleaner mobile experience focused on visible messages, clearer notifications, trusted seller context, and faster paths from listing to conversation.',
+		meta: ['Mobile UX', 'Messaging', 'Marketplace'],
+		screenshot: `${screenshotRoot}/adverts-app-concept.png`,
+	},
+	{
+		status: 'Web product concept',
+		title: 'Marketplace Homepage Direction',
+		description:
+			'A modern web direction that compares the current experience with a warmer, more approachable layout for browsing, selling, and returning users.',
+		meta: ['Web UI', 'Product feedback', 'Visual direction'],
+		screenshot: `${screenshotRoot}/adverts-web-refresh.png`,
+	},
+];
+
+const capabilities = [
+	{
+		title: 'Product-aware feedback',
+		description:
+			'I look at where users hesitate, what navigation hides, and which interface choices make a product feel easier to trust.',
+	},
+	{
+		title: 'Modern visual systems',
+		description:
+			'I can translate an older interface into cleaner hierarchy, softer spacing, stronger calls to action, and more current interaction patterns.',
+	},
+	{
+		title: 'Portfolio-ready presentation',
+		description:
+			'I turn rough product observations into clear mockups, concise rationale, and visuals that a team can discuss quickly.',
+	},
+];
+---
+
+<Page
+	title="Personal Website"
+	description="Web design and product interface work for personal brands, small services, and product teams that need cleaner structure, clearer messaging, and stronger visual direction."
+	eyebrow="Services"
+>
+	<section class="grid grid-cols-[minmax(0,0.95fr)_minmax(320px,1.05fr)] gap-5 border-y border-line py-12 max-lg:grid-cols-1" aria-labelledby="case-title">
+		<div class="rounded-card border border-line bg-ink p-7 text-surface shadow-soft max-sm:p-5">
+			<p class="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-brand-soft">Recent product feedback case</p>
+			<h2 id="case-title" class="mb-5 text-[clamp(2rem,5vw,3.6rem)] leading-none text-surface">
+				From user feedback to design conversation
+			</h2>
+			<p class="m-0 text-base leading-relaxed text-surface/75">
+				After using a local marketplace product, I shared design feedback and two visual concepts focused on better messaging visibility and a more modern interface. The mockups were noticed internally and led to an invitation to meet with the product team in Dublin.
+			</p>
+		</div>
+		<div class="grid gap-3">
+			<div class="rounded-card border border-line bg-surface p-5">
+				<p class="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-brand">Problem spotted</p>
+				<p class="m-0 text-base leading-relaxed text-muted">
+					Messages and notifications existed, but the experience felt hidden. The visual design also felt ready for a more current, friendly product language.
+				</p>
+			</div>
+			<div class="rounded-card border border-line bg-surface p-5">
+				<p class="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-brand">Design response</p>
+				<p class="m-0 text-base leading-relaxed text-muted">
+					I proposed clearer communication entry points, cleaner home and listing pages, stronger trust cues, and a warmer marketplace feel inspired by modern social and local-commerce products.
+				</p>
+			</div>
+			<div class="rounded-card border border-line bg-surface p-5">
+				<p class="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-brand">Outcome</p>
+				<p class="m-0 text-base leading-relaxed text-muted">
+					The feedback gained internal traction and opened a direct conversation with the product team about how the ideas could be developed further.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="py-12" aria-labelledby="portfolio-title">
+		<div class="mb-8 flex items-end justify-between gap-6 max-lg:block">
+			<div class="max-w-[780px]">
+				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">Selected web design work</p>
+				<h2 id="portfolio-title" class="mb-4 text-[clamp(2rem,5vw,3.4rem)] leading-none">
+					Marketplace redesign concepts
+				</h2>
+				<p class="m-0 text-[1.05rem] leading-relaxed text-muted">
+					These references show how I can turn product observations into interface direction, not just decorative mockups.
+				</p>
+			</div>
+			<a class="button button--secondary mt-6 max-lg:inline-flex" href="/services">Back to services</a>
+		</div>
+
+		<div class="grid gap-5">
+			{
+				works.map((work, index) => (
+					<article class="grid grid-cols-[minmax(280px,1.18fr)_minmax(260px,0.82fr)] overflow-hidden rounded-card border border-line bg-surface shadow-[0_14px_35px_rgba(38,47,42,0.08)] max-lg:grid-cols-1">
+						<div class="border-r border-line bg-[#f7f8f5] p-3 max-lg:border-b max-lg:border-r-0">
+							<img
+								class="aspect-[16/10] h-full w-full rounded-[6px] object-contain"
+								src={work.screenshot}
+								alt={`${work.title} screenshot`}
+								loading={index === 0 ? 'eager' : 'lazy'}
+							/>
+						</div>
+
+						<div class="flex flex-col justify-between p-6 max-sm:p-5">
+							<div>
+								<p class="mb-4 text-xs font-bold uppercase tracking-[0.12em] text-brand">
+									{work.status}
+								</p>
+								<h3 class="mb-4 text-[clamp(1.7rem,4vw,2.7rem)] leading-none">{work.title}</h3>
+								<p class="m-0 text-base leading-relaxed text-muted">{work.description}</p>
+							</div>
+							<ul class="mt-8 flex list-none flex-wrap gap-2 p-0">
+								{work.meta.map((item) => (
+									<li class="rounded-[6px] border border-line bg-page px-3 py-1 text-sm font-bold text-muted">
+										{item}
+									</li>
+								))}
+							</ul>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="grid grid-cols-[0.76fr_1.24fr] gap-8 border-t border-line py-12 max-lg:grid-cols-1" aria-labelledby="capabilities-title">
+		<div>
+			<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand">How I can help</p>
+			<h2 id="capabilities-title" class="mb-4 text-[clamp(1.9rem,4vw,3rem)] leading-none">
+				Design that makes a product easier to understand
+			</h2>
+			<p class="m-0 text-base leading-relaxed text-muted">
+				The same approach works for personal websites, service pages, marketplace ideas, portfolios, and early product concepts.
+			</p>
+		</div>
+		<div class="grid gap-3">
+			{
+				capabilities.map((item) => (
+					<article class="grid grid-cols-[180px_1fr] gap-5 rounded-card border border-line bg-surface p-5 max-sm:grid-cols-1">
+						<h3 class="mb-0 text-[1.1rem]">{item.title}</h3>
+						<p class="m-0 text-base leading-relaxed text-muted">{item.description}</p>
+					</article>
+				))
+			}
+		</div>
+	</section>
+</Page>

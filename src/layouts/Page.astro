@@ -8,6 +8,8 @@ import { defaultLanguage } from '../i18n';
 type Card = {
 	title: string;
 	description: string;
+	href?: string;
+	cta?: string;
 };
 
 type Props = {
@@ -50,10 +52,21 @@ const pageTitle = `${title} | ${SITE_TITLE}`;
 				cards.length > 0 && (
 					<section class="grid grid-cols-3 gap-4 max-md:grid-cols-1" aria-label={`${title} highlights`}>
 						{cards.map((card) => (
-							<article class="min-h-[210px] rounded-card border border-line bg-surface p-5 shadow-[0_14px_35px_rgba(79,68,58,0.08)] max-md:min-h-0">
-								<h2 class="mb-3 text-[1.15rem]">{card.title}</h2>
-								<p class="m-0 text-base leading-relaxed text-muted">{card.description}</p>
-							</article>
+							card.href ? (
+								<a
+									class="block min-h-[210px] rounded-card border border-line bg-surface p-5 text-muted no-underline shadow-[0_14px_35px_rgba(79,68,58,0.08)] transition hover:-translate-y-0.5 hover:border-ink/35 hover:text-ink hover:shadow-soft max-md:min-h-0"
+									href={card.href}
+								>
+									<h2 class="mb-3 text-[1.15rem]">{card.title}</h2>
+									<p class="m-0 text-base leading-relaxed">{card.description}</p>
+									{card.cta && <strong class="mt-5 block text-sm text-ink">{card.cta}</strong>}
+								</a>
+							) : (
+								<article class="min-h-[210px] rounded-card border border-line bg-surface p-5 shadow-[0_14px_35px_rgba(79,68,58,0.08)] max-md:min-h-0">
+									<h2 class="mb-3 text-[1.15rem]">{card.title}</h2>
+									<p class="m-0 text-base leading-relaxed text-muted">{card.description}</p>
+								</article>
+							)
 						))}
 					</section>
 				)
