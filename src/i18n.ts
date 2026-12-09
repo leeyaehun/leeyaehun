@@ -34,7 +34,7 @@ export const translations = {
 				filterColor: 'Color',
 				platePrefix: 'NO.',
 				lightboxInquire: 'Request this plate',
-				experimentsEyebrow: '02 / Method',
+				experimentsEyebrow: 'Method',
 				experimentsTitle: 'Experiments',
 				experiments: [
 					{
@@ -59,7 +59,7 @@ export const translations = {
 							'Structuring weeknight plates around gochujang, aged soy, toasted sesame, garlic, and controlled sweetness.',
 					},
 				],
-				journalEyebrow: '03 / Log',
+				journalEyebrow: 'Log',
 				journalTitle: 'Field Notes',
 				journal: [
 					{

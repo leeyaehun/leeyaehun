@@ -40,7 +40,6 @@ const year = new Date().getFullYear();
 								previews={folder.previews}
 							/>
 							<span class="folder__meta">
-								<span class="folder__index">{folder.index}</span>
 								<span class="folder__label">{folder.label}</span>
 							</span>
 						</a>
@@ -200,8 +199,8 @@ const year = new Date().getFullYear();
 						if (saved && Number.isFinite(saved.rx) && Number.isFinite(saved.ry)) {
 							applyItemRatio(item, saved.rx, saved.ry);
 						} else if (isNarrow) {
-							const narrowRx = idx % 2 === 0 ? 0.14 : 0.86;
-							const narrowRy = 0.24 + idx * 0.24;
+							const narrowRx = idx % 2 === 0 ? 0.16 : 0.84;
+							const narrowRy = 0.16 + idx * 0.24;
 							applyItemRatio(item, narrowRx, narrowRy);
 						} else {
 							const defRx = Number(item.dataset.defaultRx ?? 0.5);

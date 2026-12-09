@@ -1,0 +1,550 @@
+---
+import Page from '../layouts/Page.astro';
+
+const SUPABASE_URL = 'https://mobrgcuwcarzhiufuhyp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ez50de8mKjwrjXan90Damg_Muwrk8BC';
+---
+
+<Page
+	title="Messages"
+	description="Open conversation lounge and direct private messages to Yaehun Lee."
+	pathLabel="desktop/messages"
+	flush
+>
+	<div
+		class="msg-app"
+		data-msg-app
+		data-supabase-url={SUPABASE_URL}
+		data-supabase-key={SUPABASE_KEY}
+	>
+		<h1 id="page-title" class="sr-only">Messages</h1>
+
+		<aside class="msg-sidebar" aria-label="Channels">
+			<div class="msg-channels" role="tablist" aria-label="Message channels">
+				<button
+					type="button"
+					role="tab"
+					class="msg-channel"
+					data-channel-btn="open"
+					aria-selected="true"
+				>
+					<span class="msg-channel__top">
+						<span class="msg-channel__name">Open</span>
+						<span class="msg-channel__badge" data-open-count></span>
+					</span>
+					<span class="msg-channel__desc">Public lounge</span>
+				</button>
+
+				<button
+					type="button"
+					role="tab"
+					class="msg-channel"
+					data-channel-btn="direct"
+					aria-selected="false"
+				>
+					<span class="msg-channel__top">
+						<span class="msg-channel__name">Direct</span>
+						<svg class="msg-channel__lock" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+							<rect x="2.5" y="5.5" width="7" height="5" rx="1.2" stroke="currentColor" stroke-width="1.1" fill="none" />
+							<path d="M4.2 5.5V4a1.8 1.8 0 0 1 3.6 0v1.5" stroke="currentColor" stroke-width="1.1" fill="none" />
+						</svg>
+					</span>
+					<span class="msg-channel__desc">Private to Yaehun</span>
+				</button>
+			</div>
+
+			<div class="msg-identity">
+				<label class="msg-identity__label" for="msg-sender-name">From</label>
+				<input
+					id="msg-sender-name"
+					class="msg-identity__input"
+					type="text"
+					maxlength="32"
+					placeholder="Anonymous"
+					autocomplete="nickname"
+					data-sender-input
+				/>
+			</div>
+		</aside>
+
+		<section class="msg-main" aria-label="Conversation">
+			<header class="msg-head">
+				<div class="msg-head__left">
+					<h2 class="msg-head__title" data-channel-title>Open</h2>
+					<span class="msg-head__sub" data-channel-sub>
+						Public conversation — everyone can read and reply
+					</span>
+				</div>
+
+				<div class="msg-head__status">
+					<span class="msg-status-dot" data-sync-dot aria-hidden="true"></span>
+					<span class="msg-status-text" data-sync-text>Connecting</span>
+				</div>
+			</header>
+
+			<div class="msg-stream" data-msg-stream role="log" aria-live="polite">
+				<!-- Populated dynamically -->
+			</div>
+
+			<form class="msg-composer" data-msg-form>
+				<div class="msg-composer__extras" data-direct-extras hidden>
+					<input
+						type="text"
+						class="msg-composer__contact"
+						maxlength="120"
+						placeholder="Reply contact — email, IG, or handle (optional)"
+						data-contact-input
+					/>
+				</div>
+
+				<div class="msg-composer__row">
+					<textarea
+						class="msg-composer__input"
+						rows="1"
+						maxlength="400"
+						placeholder="Write a message..."
+						aria-label="Write a message"
+						data-msg-input
+					></textarea>
+
+					<button type="submit" class="msg-composer__send" data-msg-send aria-label="Send message">
+						<svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+							<path
+								d="M7 11.5V2.5M3.2 6.2 7 2.4l3.8 3.8"
+								stroke="currentColor"
+								stroke-width="1.6"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								fill="none"
+							/>
+						</svg>
+					</button>
+				</div>
+
+				<div class="msg-composer__meta">
+					<span class="msg-composer__hint" data-composer-hint>Enter to send · Shift+Enter for new line</span>
+					<span class="msg-composer__count" data-char-count></span>
+				</div>
+			</form>
+		</section>
+	</div>
+</Page>
+
+<script>
+	type ChatMessage = {
+		id: string;
+		sender_name: string;
+		body: string;
+		is_owner?: boolean;
+		created_at: string;
+		localOnly?: boolean;
+	};
+
+	const initMessagesApp = () => {
+		const app = document.querySelector<HTMLElement>('[data-msg-app]');
+		if (!app) return;
+
+		const ac = new AbortController();
+		const { signal } = ac;
+		let pollTimer = 0;
+
+		const stopPoll = () => {
+			if (pollTimer) {
+				window.clearInterval(pollTimer);
+				pollTimer = 0;
+			}
+		};
+
+		document.addEventListener(
+			'astro:before-swap',
+			() => {
+				ac.abort();
+				stopPoll();
+			},
+			{ once: true },
+		);
+
+		const supabaseUrl = app.dataset.supabaseUrl || '';
+		const supabaseKey = app.dataset.supabaseKey || '';
+
+		const channelBtns = Array.from(app.querySelectorAll<HTMLButtonElement>('[data-channel-btn]'));
+		const openCountEl = app.querySelector<HTMLElement>('[data-open-count]');
+		const senderInput = app.querySelector<HTMLInputElement>('[data-sender-input]');
+		const channelTitleEl = app.querySelector<HTMLElement>('[data-channel-title]');
+		const channelSubEl = app.querySelector<HTMLElement>('[data-channel-sub]');
+		const syncDotEl = app.querySelector<HTMLElement>('[data-sync-dot]');
+		const syncTextEl = app.querySelector<HTMLElement>('[data-sync-text]');
+		const streamEl = app.querySelector<HTMLElement>('[data-msg-stream]');
+		const formEl = app.querySelector<HTMLFormElement>('[data-msg-form]');
+		const directExtrasEl = app.querySelector<HTMLElement>('[data-direct-extras]');
+		const contactInput = app.querySelector<HTMLInputElement>('[data-contact-input]');
+		const msgInput = app.querySelector<HTMLTextAreaElement>('[data-msg-input]');
+		const sendBtn = app.querySelector<HTMLButtonElement>('[data-msg-send]');
+		const hintEl = app.querySelector<HTMLElement>('[data-composer-hint]');
+		const charCountEl = app.querySelector<HTMLElement>('[data-char-count]');
+
+		const NAME_KEY = 'leeyaehun.msg.name.v1';
+		const MINE_KEY = 'leeyaehun.msg.mine.v1';
+		const DIRECT_KEY = 'leeyaehun.msg.direct.v1';
+
+		const readJson = <T,>(key: string, fallback: T): T => {
+			try {
+				const raw = localStorage.getItem(key);
+				return raw ? (JSON.parse(raw) as T) : fallback;
+			} catch {
+				return fallback;
+			}
+		};
+
+		const writeJson = (key: string, value: unknown) => {
+			try {
+				localStorage.setItem(key, JSON.stringify(value));
+			} catch {
+				/* ignore */
+			}
+		};
+
+		const makeUuid = () => {
+			if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+				return crypto.randomUUID();
+			}
+			return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+				const r = (Math.random() * 16) | 0;
+				const v = c === 'x' ? r : (r & 0x3) | 0x8;
+				return v.toString(16);
+			});
+		};
+
+		let activeChannel: 'open' | 'direct' = 'open';
+		let myIds = new Set<string>(readJson<string[]>(MINE_KEY, []));
+		let openMessages: ChatMessage[] = [];
+		let directMessages: ChatMessage[] = readJson<ChatMessage[]>(DIRECT_KEY, []);
+		let backendState: 'connecting' | 'live' | 'setup' | 'offline' = 'connecting';
+		let lastSentAt = 0;
+		let sending = false;
+
+		if (senderInput) {
+			try {
+				senderInput.value = localStorage.getItem(NAME_KEY) || '';
+			} catch {
+				/* ignore */
+			}
+			senderInput.addEventListener(
+				'input',
+				() => {
+					try {
+						localStorage.setItem(NAME_KEY, senderInput.value.trim().slice(0, 32));
+					} catch {
+						/* ignore */
+					}
+				},
+				{ signal },
+			);
+		}
+
+		const setSyncBadge = (mode: typeof backendState) => {
+			backendState = mode;
+			if (!syncDotEl || !syncTextEl) return;
+			syncDotEl.dataset.state = mode;
+			if (mode === 'live') syncTextEl.textContent = 'Live';
+			else if (mode === 'setup') syncTextEl.textContent = 'SQL pending';
+			else if (mode === 'offline') syncTextEl.textContent = 'Offline';
+			else syncTextEl.textContent = 'Syncing';
+		};
+
+		const formatTime = (iso: string) => {
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return '';
+			const now = Date.now();
+			const diffSec = Math.floor((now - date.getTime()) / 1000);
+			if (diffSec < 45) return 'now';
+			if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m`;
+			const sameDay = new Date().toDateString() === date.toDateString();
+			if (sameDay) {
+				return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+			}
+			return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(date);
+		};
+
+		const buildBubble = (msg: ChatMessage, isMine: boolean, pinned = false) => {
+			const row = document.createElement('div');
+			row.className = `msg-row ${isMine ? 'msg-row--mine' : 'msg-row--other'}${pinned ? ' msg-row--pinned' : ''}`;
+
+			const meta = document.createElement('div');
+			meta.className = 'msg-row__meta';
+
+			const nameEl = document.createElement('span');
+			nameEl.className = 'msg-row__sender';
+			if (msg.is_owner) {
+				const mark = document.createElement('span');
+				mark.className = 'msg-owner-mark';
+				mark.setAttribute('aria-hidden', 'true');
+				nameEl.appendChild(mark);
+			}
+			nameEl.appendChild(document.createTextNode(msg.sender_name || 'Anonymous'));
+			meta.appendChild(nameEl);
+
+			const timeStr = pinned ? '' : formatTime(msg.created_at);
+			if (timeStr) {
+				const timeEl = document.createElement('span');
+				timeEl.className = 'msg-row__time';
+				timeEl.textContent = msg.localOnly ? `${timeStr} · local` : timeStr;
+				meta.appendChild(timeEl);
+			}
+
+			const bubble = document.createElement('div');
+			bubble.className = 'msg-bubble';
+			bubble.textContent = msg.body;
+
+			row.appendChild(meta);
+			row.appendChild(bubble);
+			return row;
+		};
+
+		const renderStream = (scrollToBottom = false) => {
+			if (!streamEl) return;
+			const wasNearBottom =
+				streamEl.scrollHeight - streamEl.scrollTop - streamEl.clientHeight < 90;
+
+			streamEl.textContent = '';
+
+			const welcome: ChatMessage =
+				activeChannel === 'open'
+					? {
+							id: 'welcome-open',
+							sender_name: 'Yaehun',
+							body: 'Welcome to the open lounge. Leave a thought, say hi, or talk about anything here.',
+							is_owner: true,
+							created_at: '',
+						}
+					: {
+							id: 'welcome-direct',
+							sender_name: 'Yaehun',
+							body: 'This channel is private — only I can read what you send here. Add an email or handle if you would like a reply.',
+							is_owner: true,
+							created_at: '',
+						};
+
+			streamEl.appendChild(buildBubble(welcome, false, true));
+
+			const list = activeChannel === 'open' ? openMessages : directMessages;
+			list.forEach((msg) => {
+				const isMine = activeChannel === 'direct' ? !msg.is_owner : myIds.has(msg.id);
+				streamEl.appendChild(buildBubble(msg, isMine));
+			});
+
+			if (backendState === 'setup') {
+				const notice = document.createElement('p');
+				notice.className = 'msg-system-note';
+				notice.textContent =
+					'Supabase table not initialized yet — run supabase/messages.sql in your Supabase SQL Editor to enable live sync.';
+				streamEl.appendChild(notice);
+			}
+
+			if (openCountEl) {
+				openCountEl.textContent = openMessages.length > 0 ? String(openMessages.length) : '';
+			}
+
+			if (scrollToBottom || wasNearBottom) {
+				streamEl.scrollTop = streamEl.scrollHeight;
+			}
+		};
+
+		const rpc = async <T,>(fn: string, payload: Record<string, unknown>) => {
+			const res = await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`, {
+				method: 'POST',
+				headers: {
+					apikey: supabaseKey,
+					Authorization: `Bearer ${supabaseKey}`,
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(payload),
+				signal,
+			});
+			if (res.status === 404) {
+				const err = new Error('RPC_MISSING');
+				err.name = 'RpcMissing';
+				throw err;
+			}
+			if (!res.ok) {
+				throw new Error(`HTTP_${res.status}`);
+			}
+			return (await res.json()) as T;
+		};
+
+		const fetchOpen = async (initial = false) => {
+			try {
+				const rows = await rpc<ChatMessage[]>('get_open_messages', { limit_count: 60 });
+				openMessages = Array.isArray(rows) ? rows : [];
+				setSyncBadge('live');
+				renderStream(initial);
+			} catch (err) {
+				if ((err as Error)?.name === 'AbortError') return;
+				if ((err as Error)?.name === 'RpcMissing') {
+					setSyncBadge('setup');
+					renderStream(initial);
+				} else {
+					setSyncBadge('offline');
+					if (initial) renderStream(true);
+				}
+			}
+		};
+
+		const switchChannel = (next: 'open' | 'direct') => {
+			activeChannel = next;
+			channelBtns.forEach((btn) => {
+				btn.setAttribute('aria-selected', String(btn.dataset.channelBtn === next));
+			});
+			if (channelTitleEl) {
+				channelTitleEl.textContent = next === 'open' ? 'Open' : 'Direct';
+			}
+			if (channelSubEl) {
+				channelSubEl.textContent =
+					next === 'open'
+						? 'Public conversation — everyone can read and reply'
+						: 'Private note — delivered only to Yaehun';
+			}
+			if (directExtrasEl) {
+				directExtrasEl.hidden = next !== 'direct';
+			}
+			if (msgInput) {
+				msgInput.placeholder =
+					next === 'open' ? 'Write a message...' : 'Write a private note to Yaehun...';
+			}
+			renderStream(true);
+		};
+
+		channelBtns.forEach((btn) => {
+			btn.addEventListener(
+				'click',
+				() => {
+					const ch = btn.dataset.channelBtn === 'direct' ? 'direct' : 'open';
+					switchChannel(ch);
+				},
+				{ signal },
+			);
+		});
+
+		const autoResizeInput = () => {
+			if (!msgInput) return;
+			msgInput.style.height = 'auto';
+			msgInput.style.height = `${Math.min(msgInput.scrollHeight, 128)}px`;
+			if (charCountEl) {
+				const len = msgInput.value.length;
+				charCountEl.textContent = len > 260 ? `${len}/400` : '';
+			}
+		};
+
+		msgInput?.addEventListener('input', autoResizeInput, { signal });
+		msgInput?.addEventListener(
+			'keydown',
+			(event) => {
+				if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+					event.preventDefault();
+					formEl?.requestSubmit();
+				}
+			},
+			{ signal },
+		);
+
+		const setHint = (text: string, temporary = false) => {
+			if (!hintEl) return;
+			hintEl.textContent = text;
+			if (temporary) {
+				window.setTimeout(() => {
+					if (hintEl && !signal.aborted) {
+						hintEl.textContent = 'Enter to send · Shift+Enter for new line';
+					}
+				}, 2600);
+			}
+		};
+
+		formEl?.addEventListener(
+			'submit',
+			async (event) => {
+				event.preventDefault();
+				if (sending || !msgInput) return;
+
+				const body = msgInput.value.trim();
+				if (!body) return;
+
+				const now = Date.now();
+				if (now - lastSentAt < 2000) {
+					setHint('Wait a moment before sending again.', true);
+					return;
+				}
+
+				const sender = senderInput?.value.trim().slice(0, 32) || 'Anonymous';
+				const contact = activeChannel === 'direct' ? contactInput?.value.trim().slice(0, 120) || null : null;
+				const id = makeUuid();
+				const channel = activeChannel;
+
+				const optimistic: ChatMessage = {
+					id,
+					sender_name: sender,
+					body,
+					is_owner: false,
+					created_at: new Date().toISOString(),
+				};
+
+				myIds.add(id);
+				writeJson(MINE_KEY, Array.from(myIds).slice(-80));
+
+				if (channel === 'open') {
+					openMessages = [...openMessages, optimistic];
+				} else {
+					directMessages = [...directMessages, optimistic];
+					writeJson(DIRECT_KEY, directMessages.slice(-40));
+				}
+
+				msgInput.value = '';
+				autoResizeInput();
+				renderStream(true);
+
+				sending = true;
+				lastSentAt = now;
+				if (sendBtn) sendBtn.disabled = true;
+
+				try {
+					await rpc('post_site_message', {
+						msg_id: id,
+						msg_channel: channel,
+						msg_sender: sender,
+						msg_body: body,
+						msg_contact: contact,
+					});
+					setSyncBadge('live');
+					if (channel === 'direct') {
+						setHint('Sent privately to Yaehun.', true);
+					} else {
+						fetchOpen(false);
+					}
+				} catch (err) {
+					const isSetup = (err as Error)?.name === 'RpcMissing';
+					optimistic.localOnly = true;
+					setSyncBadge(isSetup ? 'setup' : 'offline');
+					setHint(
+						isSetup ? 'Saved locally until Supabase SQL is applied.' : 'Could not reach server — saved locally.',
+						true,
+					);
+					renderStream(false);
+				} finally {
+					sending = false;
+					if (sendBtn) sendBtn.disabled = false;
+					msgInput?.focus();
+				}
+			},
+			{ signal },
+		);
+
+		fetchOpen(true);
+
+		pollTimer = window.setInterval(() => {
+			if (!document.hidden && activeChannel === 'open' && backendState !== 'setup') {
+				fetchOpen(false);
+			}
+		}, 5000);
+	};
+
+	document.addEventListener('astro:page-load', initMessagesApp);
+</script>
