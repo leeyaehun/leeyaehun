@@ -1,0 +1,38 @@
+---
+import Page from '../../layouts/Page.astro';
+import { GAMES_CATALOG } from '../../data/folders';
+
+const game = GAMES_CATALOG[0];
+---
+
+<Page
+	title={game.title}
+	description={`${game.title} — ${game.subtitle} by Yaehun Lee.`}
+	pathLabel="desktop/games/journey-black"
+	backHref="/games"
+	backLabel="Back to Games"
+	flush
+>
+	<div slot="titlebar-right" class="titlebar-actions">
+		<a
+			class="titlebar-btn"
+			href={game.embedSrc}
+			target="_blank"
+			rel="noreferrer"
+			title="Open in new tab"
+		>
+			↗
+		</a>
+	</div>
+
+	<div class="game-stage">
+		<h1 id="page-title" class="sr-only">{game.title}</h1>
+		<iframe
+			class="game-frame"
+			src={game.embedSrc}
+			title={game.title}
+			allow="fullscreen; autoplay"
+			allowfullscreen
+		></iframe>
+	</div>
+</Page>

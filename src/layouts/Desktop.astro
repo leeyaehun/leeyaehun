@@ -1,0 +1,368 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import FolderIcon from '../components/FolderIcon.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import type { DesktopFolder } from '../data/folders';
+
+type Props = {
+	folders: DesktopFolder[];
+};
+
+const { folders } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body class="desktop-os">
+		<div class="desktop" data-desktop-root>
+			<div class="desktop__wallpaper" aria-hidden="true"></div>
+			<div class="desktop__light" aria-hidden="true"></div>
+			<div class="desktop__grain" aria-hidden="true"></div>
+
+			<main class="desktop__surface" data-desktop aria-label="Desktop">
+				{
+					folders.map((folder) => (
+						<a
+							class="desktop-item"
+							href={folder.href}
+							data-drag={folder.id}
+							data-index={folder.index}
+							data-default-rx={folder.rx}
+							data-default-ry={folder.ry}
+						>
+							<FolderIcon
+								index={folder.index}
+								variant={folder.variant}
+								previews={folder.previews}
+							/>
+							<span class="folder__meta">
+								<span class="folder__index">{folder.index}</span>
+								<span class="folder__label">{folder.label}</span>
+							</span>
+						</a>
+					))
+				}
+			</main>
+
+			<div class="desktop-dock">
+				<button type="button" class="dock-pill" data-info-open>Info</button>
+			</div>
+
+			<dialog class="info-dialog" data-info-dialog aria-labelledby="info-title">
+				<div class="info-dialog__head">
+					<h2 id="info-title">Info</h2>
+					<button type="button" class="info-dialog__close" data-info-close aria-label="Close">
+						&times;
+					</button>
+				</div>
+				<div class="info-dialog__body">
+					<h3>Copyright</h3>
+					<p>&copy; {year} Yaehun Lee. All rights reserved.</p>
+
+					<h3>Terms of Use / 이용약관</h3>
+					<p>
+						This website is a personal portfolio. Its content is provided for information only and may
+						change without notice. Please do not reproduce content without permission.
+					</p>
+					<p>본 웹사이트는 개인 포트폴리오로, 내용은 정보 제공 목적이며 사전 예고 없이 변경될 수 있습니다.</p>
+
+					<h3>Privacy Policy / 개인정보 처리방침</h3>
+					<p>
+						This site does not use analytics or advertising cookies. Only your folder positions are stored
+						locally in your browser.
+					</p>
+					<p>본 사이트는 분석/광고 쿠키를 사용하지 않으며, 폴더 위치만 브라우저에 저장됩니다.</p>
+
+					<h3>Contact</h3>
+					<div class="info-dialog__links">
+						<a href="https://github.com/leeyaehun" target="_blank" rel="noreferrer">GitHub</a>
+						<a href="https://www.linkedin.com/in/leeyaehun/" target="_blank" rel="noreferrer">LinkedIn</a>
+						<a href="mailto:hello@leeyaehun.com">Email</a>
+					</div>
+				</div>
+			</dialog>
+		</div>
+
+		<script>
+			const initDesktop = () => {
+				const root = document.querySelector<HTMLElement>('[data-desktop-root]');
+				const surface = document.querySelector<HTMLElement>('[data-desktop]');
+				if (!root || !surface) return;
+
+				const ac = new AbortController();
+				const { signal } = ac;
+				let rafId = 0;
+
+				const cleanup = () => {
+					ac.abort();
+					if (rafId) cancelAnimationFrame(rafId);
+				};
+				document.addEventListener('astro:before-swap', cleanup, { once: true });
+
+				// ---- Info Modal ----
+				const infoDialog = document.querySelector<HTMLDialogElement>('[data-info-dialog]');
+				const infoOpen = document.querySelector<HTMLElement>('[data-info-open]');
+				const infoClose = document.querySelector<HTMLElement>('[data-info-close]');
+
+				infoOpen?.addEventListener('click', () => infoDialog?.showModal(), { signal });
+				infoClose?.addEventListener('click', () => infoDialog?.close(), { signal });
+				infoDialog?.addEventListener(
+					'click',
+					(event) => {
+						if (event.target === infoDialog) infoDialog.close();
+					},
+					{ signal },
+				);
+
+				// ---- Atmospheric Cursor Drift (wide, slow, non-literal) ----
+				let targetMx = window.innerWidth * 0.5;
+				let targetMy = window.innerHeight * 0.42;
+				let currMx = targetMx;
+				let currMy = targetMy;
+				let lightMoving = false;
+
+				const applyLight = () => {
+					root.style.setProperty('--mx', `${currMx.toFixed(1)}px`);
+					root.style.setProperty('--my', `${currMy.toFixed(1)}px`);
+				};
+				applyLight();
+
+				const tickLight = () => {
+					currMx += (targetMx - currMx) * 0.055;
+					currMy += (targetMy - currMy) * 0.055;
+					applyLight();
+					if (Math.abs(targetMx - currMx) > 0.4 || Math.abs(targetMy - currMy) > 0.4) {
+						rafId = requestAnimationFrame(tickLight);
+					} else {
+						lightMoving = false;
+					}
+				};
+
+				window.addEventListener(
+					'pointermove',
+					(event) => {
+						if (event.pointerType === 'touch') return;
+						const cx = window.innerWidth * 0.5;
+						const cy = window.innerHeight * 0.45;
+						targetMx = cx + (event.clientX - cx) * 0.72;
+						targetMy = cy + (event.clientY - cy) * 0.72;
+						root.classList.add('has-pointer');
+						if (!lightMoving) {
+							lightMoving = true;
+							rafId = requestAnimationFrame(tickLight);
+						}
+					},
+					{ passive: true, signal },
+				);
+
+				// ---- Draggable Folders with Velocity Tilt ----
+				const items = Array.from(surface.querySelectorAll<HTMLElement>('[data-drag]'));
+				const STORAGE = 'leeyaehun.desktop.v2';
+				const PAD = 18;
+				const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+
+				type SavedMap = Record<string, { rx: number; ry: number }>;
+
+				const loadPositions = (): SavedMap => {
+					try {
+						const parsed = JSON.parse(localStorage.getItem(STORAGE) || '{}');
+						return parsed && typeof parsed === 'object' ? parsed : {};
+					} catch {
+						return {};
+					}
+				};
+
+				const savedPositions: SavedMap = loadPositions();
+
+				const getBounds = (item: HTMLElement) => {
+					const maxX = Math.max(PAD, surface.clientWidth - item.offsetWidth - PAD);
+					const maxY = Math.max(PAD, surface.clientHeight - item.offsetHeight - 66);
+					return { minX: PAD, minY: PAD, maxX, maxY };
+				};
+
+				const applyItemRatio = (item: HTMLElement, rx: number, ry: number) => {
+					const { minX, minY, maxX, maxY } = getBounds(item);
+					const x = Math.round(minX + clamp(rx, 0, 1) * (maxX - minX));
+					const y = Math.round(minY + clamp(ry, 0, 1) * (maxY - minY));
+					item.style.left = `${x}px`;
+					item.style.top = `${y}px`;
+				};
+
+				const layoutAll = () => {
+					const isNarrow = surface.clientWidth < 640;
+					items.forEach((item, idx) => {
+						const id = item.dataset.drag ?? '';
+						const saved = savedPositions[id];
+						if (saved && Number.isFinite(saved.rx) && Number.isFinite(saved.ry)) {
+							applyItemRatio(item, saved.rx, saved.ry);
+						} else if (isNarrow) {
+							const narrowRx = idx % 2 === 0 ? 0.14 : 0.86;
+							const narrowRy = 0.24 + idx * 0.24;
+							applyItemRatio(item, narrowRx, narrowRy);
+						} else {
+							const defRx = Number(item.dataset.defaultRx ?? 0.5);
+							const defRy = Number(item.dataset.defaultRy ?? 0.45);
+							applyItemRatio(item, defRx, defRy);
+						}
+					});
+					surface.classList.add('is-ready');
+				};
+
+				const saveRatioFromElement = (item: HTMLElement) => {
+					const id = item.dataset.drag ?? '';
+					if (!id) return;
+					const { minX, minY, maxX, maxY } = getBounds(item);
+					const rx = maxX > minX ? (item.offsetLeft - minX) / (maxX - minX) : 0.5;
+					const ry = maxY > minY ? (item.offsetTop - minY) / (maxY - minY) : 0.5;
+					savedPositions[id] = { rx: clamp(rx, 0, 1), ry: clamp(ry, 0, 1) };
+					try {
+						localStorage.setItem(STORAGE, JSON.stringify(savedPositions));
+					} catch {
+						/* ignore */
+					}
+				};
+
+				requestAnimationFrame(layoutAll);
+				window.addEventListener('resize', layoutAll, { signal });
+
+				let topZ = 20;
+
+				items.forEach((item) => {
+					let dragging = false;
+					let moved = false;
+					let startX = 0;
+					let startY = 0;
+					let originX = 0;
+					let originY = 0;
+					let lastClientX = 0;
+					let tilt = 0;
+					let tiltDecayTimer = 0;
+					let justDragged = false;
+
+					const setTilt = (deg: number) => {
+						tilt = deg;
+						item.style.setProperty('--drag-tilt', `${deg.toFixed(2)}deg`);
+					};
+
+					item.addEventListener('dragstart', (event) => event.preventDefault(), { signal });
+
+					item.addEventListener(
+						'pointerdown',
+						(event) => {
+							if (event.pointerType === 'mouse' && event.button !== 0) return;
+							dragging = true;
+							moved = false;
+							justDragged = false;
+							startX = event.clientX;
+							startY = event.clientY;
+							lastClientX = event.clientX;
+							originX = item.offsetLeft;
+							originY = item.offsetTop;
+							setTilt(0);
+							item.classList.add('is-dragging');
+							item.style.zIndex = String(++topZ);
+							try {
+								item.setPointerCapture(event.pointerId);
+							} catch {
+								/* ignore */
+							}
+						},
+						{ signal },
+					);
+
+					item.addEventListener(
+						'pointermove',
+						(event) => {
+							if (!dragging) return;
+							const dx = event.clientX - startX;
+							const dy = event.clientY - startY;
+							if (!moved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+								moved = true;
+							}
+							if (!moved) return;
+
+							const vx = event.clientX - lastClientX;
+							lastClientX = event.clientX;
+							const nextTilt = clamp(tilt * 0.55 + vx * 0.42, -6.5, 6.5);
+							setTilt(nextTilt);
+
+							if (tiltDecayTimer) window.clearTimeout(tiltDecayTimer);
+							tiltDecayTimer = window.setTimeout(() => {
+								if (dragging) setTilt(0);
+							}, 85);
+
+							const { minX, minY, maxX, maxY } = getBounds(item);
+							const nextX = clamp(originX + dx, minX, maxX);
+							const nextY = clamp(originY + dy, minY, maxY);
+							item.style.left = `${nextX}px`;
+							item.style.top = `${nextY}px`;
+						},
+						{ signal },
+					);
+
+					const endDrag = (event: PointerEvent) => {
+						if (!dragging) return;
+						dragging = false;
+						if (tiltDecayTimer) window.clearTimeout(tiltDecayTimer);
+						setTilt(0);
+						item.classList.remove('is-dragging');
+						if (moved) {
+							justDragged = true;
+							saveRatioFromElement(item);
+							window.setTimeout(() => {
+								justDragged = false;
+							}, 120);
+						}
+						try {
+							item.releasePointerCapture(event.pointerId);
+						} catch {
+							/* ignore */
+						}
+					};
+
+					item.addEventListener('pointerup', endDrag, { signal });
+					item.addEventListener('pointercancel', endDrag, { signal });
+
+					item.addEventListener(
+						'keydown',
+						(event) => {
+							const step = event.shiftKey ? 24 : 12;
+							let dx = 0;
+							let dy = 0;
+							if (event.key === 'ArrowLeft') dx = -step;
+							else if (event.key === 'ArrowRight') dx = step;
+							else if (event.key === 'ArrowUp') dy = -step;
+							else if (event.key === 'ArrowDown') dy = step;
+							else return;
+
+							event.preventDefault();
+							const { minX, minY, maxX, maxY } = getBounds(item);
+							item.style.left = `${clamp(item.offsetLeft + dx, minX, maxX)}px`;
+							item.style.top = `${clamp(item.offsetTop + dy, minY, maxY)}px`;
+							saveRatioFromElement(item);
+						},
+						{ signal },
+					);
+
+					item.addEventListener(
+						'click',
+						(event) => {
+							if (justDragged) {
+								event.preventDefault();
+								event.stopPropagation();
+								justDragged = false;
+							}
+						},
+						{ signal },
+					);
+				});
+			};
+
+			document.addEventListener('astro:page-load', initDesktop);
+		</script>
+	</body>
+</html>

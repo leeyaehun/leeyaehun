@@ -1,0 +1,100 @@
+---
+import Page from '../../layouts/Page.astro';
+import { GAMES_CATALOG } from '../../data/folders';
+
+const itemCount = GAMES_CATALOG.length;
+const itemLabel = itemCount === 1 ? '1 item' : `${itemCount} items`;
+---
+
+<Page
+	title="Games"
+	description="Playable games and interactive monochrome works by Yaehun Lee."
+	pathLabel="desktop/games"
+	statusLeft={itemLabel}
+	statusRight="Interactive Works"
+>
+	<div slot="titlebar-right" class="finder-view-switch" role="group" aria-label="View mode" data-finder-view-switch>
+		<button type="button" class="finder-view-btn" data-view="grid" aria-pressed="true" title="Icon view">
+			<svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+				<rect x="1.5" y="1.5" width="4.5" height="4.5" rx="0.8" fill="currentColor" />
+				<rect x="8" y="1.5" width="4.5" height="4.5" rx="0.8" fill="currentColor" />
+				<rect x="1.5" y="8" width="4.5" height="4.5" rx="0.8" fill="currentColor" />
+				<rect x="8" y="8" width="4.5" height="4.5" rx="0.8" fill="currentColor" />
+			</svg>
+		</button>
+		<button type="button" class="finder-view-btn" data-view="list" aria-pressed="false" title="List view">
+			<svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true">
+				<rect x="1.5" y="2.2" width="11" height="1.5" rx="0.5" fill="currentColor" />
+				<rect x="1.5" y="6.25" width="11" height="1.5" rx="0.5" fill="currentColor" />
+				<rect x="1.5" y="10.3" width="11" height="1.5" rx="0.5" fill="currentColor" />
+			</svg>
+		</button>
+	</div>
+
+	<section class="finder-dir" data-finder-dir data-view-mode="grid" aria-labelledby="page-title">
+		<h1 id="page-title" class="sr-only">Games</h1>
+
+		<div class="finder-list-head" aria-hidden="true">
+			<span>Name</span>
+			<span>Kind</span>
+			<span>Year</span>
+		</div>
+
+		<div class="finder-items">
+			{
+				GAMES_CATALOG.map((game) => (
+					<a class="game-tile" href={game.href}>
+						<div class="game-tile__thumb">
+							<img src={game.cover} alt={game.title} loading="eager" decoding="async" />
+							<span class="game-tile__badge" aria-hidden="true">Play ↗</span>
+						</div>
+
+						<div class="game-tile__info">
+							<span class="game-tile__title">
+								<span class="game-tile__index">{game.index}</span>
+								<span>{game.title}</span>
+							</span>
+							<span class="game-tile__sub">{game.subtitle}</span>
+						</div>
+
+						<span class="game-tile__kind">{game.kind}</span>
+						<span class="game-tile__year">{game.year}</span>
+					</a>
+				))
+			}
+		</div>
+	</section>
+</Page>
+
+<script>
+	const initGamesDirectory = () => {
+		const dir = document.querySelector<HTMLElement>('[data-finder-dir]');
+		const switcher = document.querySelector<HTMLElement>('[data-finder-view-switch]');
+		if (!dir || !switcher) return;
+
+		const ac = new AbortController();
+		const { signal } = ac;
+		document.addEventListener('astro:before-swap', () => ac.abort(), { once: true });
+
+		const buttons = Array.from(switcher.querySelectorAll<HTMLButtonElement>('[data-view]'));
+		const setView = (mode: string) => {
+			const next = mode === 'list' ? 'list' : 'grid';
+			dir.setAttribute('data-view-mode', next);
+			buttons.forEach((btn) => {
+				btn.setAttribute('aria-pressed', String(btn.dataset.view === next));
+			});
+		};
+
+		buttons.forEach((btn) => {
+			btn.addEventListener(
+				'click',
+				() => {
+					if (btn.dataset.view) setView(btn.dataset.view);
+				},
+				{ signal },
+			);
+		});
+	};
+
+	document.addEventListener('astro:page-load', initGamesDirectory);
+</script>

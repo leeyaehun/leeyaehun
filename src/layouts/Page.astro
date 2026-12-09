@@ -1,79 +1,423 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+import FolderIcon from '../components/FolderIcon.astro';
 import { SITE_TITLE } from '../consts';
-import { defaultLanguage } from '../i18n';
-
-type Card = {
-	title: string;
-	description: string;
-	href?: string;
-	cta?: string;
-};
+import { DESKTOP_FOLDERS } from '../data/folders';
 
 type Props = {
 	title: string;
 	description: string;
-	eyebrow?: string;
-	titleKey?: string;
-	descriptionKey?: string;
-	eyebrowKey?: string;
-	cards?: Card[];
+	pathLabel?: string;
+	metaLabel?: string;
+	backHref?: string;
+	backLabel?: string;
+	statusLeft?: string;
+	statusRight?: string;
+	flush?: boolean;
 };
 
 const {
 	title,
 	description,
-	eyebrow = 'Yaehun Lee',
-	titleKey,
-	descriptionKey,
-	eyebrowKey,
-	cards = [],
+	pathLabel = title.toLowerCase().replace(/\s+/g, '-'),
+	metaLabel,
+	backHref,
+	backLabel = 'Back',
+	statusLeft,
+	statusRight,
+	flush = false,
 } = Astro.props;
 const pageTitle = `${title} | ${SITE_TITLE}`;
+const showStatusbar = !flush && Boolean(statusLeft || statusRight);
 ---
 
 <!doctype html>
-<html lang={defaultLanguage}>
+<html lang="en">
 	<head>
 		<BaseHead title={pageTitle} description={description} />
 	</head>
-	<body>
-		<Header />
-		<main class="mx-auto w-[min(1040px,calc(100%-2rem))] px-4 py-16 max-md:py-8">
-			<section class="max-w-[var(--content)] py-8 pb-12" aria-labelledby="page-title">
-				<p class="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand" data-i18n={eyebrowKey}>{eyebrow}</p>
-				<h1 id="page-title" class="mb-4 text-[clamp(3rem,8vw,6rem)] leading-[0.98]" data-i18n={titleKey}>{title}</h1>
-				<p class="m-0 text-xl leading-relaxed text-muted" data-i18n={descriptionKey}>{description}</p>
-			</section>
+	<body class="desktop-os">
+		<div class="desktop" data-page-root data-back-href={backHref ?? '/'}>
+			<div class="desktop__wallpaper" aria-hidden="true"></div>
+			<div class="desktop__light" aria-hidden="true"></div>
+			<div class="desktop__grain" aria-hidden="true"></div>
 
-			{
-				cards.length > 0 && (
-					<section class="grid grid-cols-3 gap-4 max-md:grid-cols-1" aria-label={`${title} highlights`}>
-						{cards.map((card) => (
-							card.href ? (
+			<!-- Ghosted live desktop behind the OS window -->
+			<div class="desktop__ghost" data-ghost-desktop aria-hidden="true">
+				{
+					DESKTOP_FOLDERS.map((folder) => (
+						<div
+							class="desktop-item desktop-item--ghost"
+							data-ghost-id={folder.id}
+							data-default-rx={folder.rx}
+							data-default-ry={folder.ry}
+						>
+							<FolderIcon
+								index={folder.index}
+								variant={folder.variant}
+								previews={folder.previews}
+								compact
+							/>
+							<span class="folder__meta">
+								<span class="folder__index">{folder.index}</span>
+								<span class="folder__label">{folder.label}</span>
+							</span>
+						</div>
+					))
+				}
+			</div>
+
+			<div class="window-layer" data-window-backdrop>
+				<article class="window" data-window aria-labelledby="page-title">
+					<div class="window__titlebar" data-window-drag title="Drag window · Double-click to expand">
+						<div class="window__left">
+							<div class="window__controls">
 								<a
-									class="block min-h-[210px] rounded-card border border-line bg-surface p-5 text-muted no-underline shadow-[0_14px_35px_rgba(79,68,58,0.08)] transition hover:-translate-y-0.5 hover:border-ink/35 hover:text-ink hover:shadow-soft max-md:min-h-0"
-									href={card.href}
+									class="window__control window__control--close"
+									href="/"
+									aria-label="Close window and return to desktop"
+									title="Close"
 								>
-									<h2 class="mb-3 text-[1.15rem]">{card.title}</h2>
-									<p class="m-0 text-base leading-relaxed">{card.description}</p>
-									{card.cta && <strong class="mt-5 block text-sm text-ink">{card.cta}</strong>}
+									<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true">
+										<path
+											d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5"
+											stroke="currentColor"
+											stroke-width="1.6"
+											stroke-linecap="round"
+										/>
+									</svg>
 								</a>
-							) : (
-								<article class="min-h-[210px] rounded-card border border-line bg-surface p-5 shadow-[0_14px_35px_rgba(79,68,58,0.08)] max-md:min-h-0">
-									<h2 class="mb-3 text-[1.15rem]">{card.title}</h2>
-									<p class="m-0 text-base leading-relaxed text-muted">{card.description}</p>
-								</article>
-							)
-						))}
-					</section>
-				)
-			}
+								<a
+									class="window__control window__control--min"
+									href="/"
+									aria-label="Minimize window to desktop"
+									title="Minimize"
+								>
+									<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true">
+										<path
+											d="M2.5 6h7"
+											stroke="currentColor"
+											stroke-width="1.6"
+											stroke-linecap="round"
+										/>
+									</svg>
+								</a>
+								<button
+									type="button"
+									class="window__control window__control--expand"
+									data-window-expand
+									aria-pressed="false"
+									aria-label="Expand or restore window"
+									title="Expand / Restore"
+								>
+									<svg class="window__icon-expand" viewBox="0 0 12 12" width="8" height="8" aria-hidden="true">
+										<path
+											d="M2.5 7.2V9.5h2.3M9.5 4.8V2.5H7.2M2.8 9.2 9.2 2.8"
+											stroke="currentColor"
+											stroke-width="1.45"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											fill="none"
+										/>
+									</svg>
+									<svg class="window__icon-restore" viewBox="0 0 12 12" width="8" height="8" aria-hidden="true">
+										<path
+											d="M5 7H2.5v2.5M7 5h2.5V2.5M2.5 9.5 5 7M9.5 2.5 7 5"
+											stroke="currentColor"
+											stroke-width="1.45"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											fill="none"
+										/>
+									</svg>
+								</button>
+							</div>
 
-			<slot />
-		</main>
-		<Footer />
+							{
+								backHref && (
+									<a
+										class="window__back"
+										href={backHref}
+										aria-label={backLabel}
+										title={backLabel}
+									>
+										<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+											<path
+												d="M7.5 2.2 3.7 6l3.8 3.8"
+												stroke="currentColor"
+												stroke-width="1.4"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												fill="none"
+											/>
+										</svg>
+									</a>
+								)
+							}
+						</div>
+
+						<p class="window__title">
+							<span class="window__path">~/{pathLabel}</span>
+							<span class="window__title-sep" aria-hidden="true">—</span>
+							<span>{title}</span>
+						</p>
+
+						<div class="window__meta">
+							<slot name="titlebar-right">
+								{metaLabel && <span>{metaLabel}</span>}
+							</slot>
+						</div>
+					</div>
+
+					<div class:list={['window__body', flush && 'window__body--flush']}>
+						{
+							flush ? (
+								<slot />
+							) : (
+								<div class="window__content">
+									<slot />
+								</div>
+							)
+						}
+					</div>
+
+					{
+						showStatusbar && (
+							<footer class="window__statusbar">
+								<span>{statusLeft ?? ''}</span>
+								<span>{statusRight ?? ''}</span>
+							</footer>
+						)
+					}
+				</article>
+			</div>
+		</div>
+
+		<script>
+			import { navigate } from 'astro:transitions/client';
+
+			const initWindowPage = () => {
+				const root = document.querySelector<HTMLElement>('[data-page-root]');
+				const backdrop = document.querySelector<HTMLElement>('[data-window-backdrop]');
+				const win = document.querySelector<HTMLElement>('[data-window]');
+				const dragHandle = document.querySelector<HTMLElement>('[data-window-drag]');
+				const expandBtn = document.querySelector<HTMLButtonElement>('[data-window-expand]');
+				const ghostLayer = document.querySelector<HTMLElement>('[data-ghost-desktop]');
+				if (!root || !backdrop || !win) return;
+
+				const backHref = root.dataset.backHref || '/';
+				const ac = new AbortController();
+				const { signal } = ac;
+				let rafId = 0;
+
+				const cleanup = () => {
+					ac.abort();
+					if (rafId) cancelAnimationFrame(rafId);
+				};
+				document.addEventListener('astro:before-swap', cleanup, { once: true });
+
+				// ---- Position ghost folders to match saved desktop layout ----
+				if (ghostLayer) {
+					const STORAGE = 'leeyaehun.desktop.v2';
+					const PAD = 18;
+					const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max));
+					let saved: Record<string, { rx: number; ry: number }> = {};
+					try {
+						saved = JSON.parse(localStorage.getItem(STORAGE) || '{}') || {};
+					} catch {
+						saved = {};
+					}
+					const ghostItems = Array.from(ghostLayer.querySelectorAll<HTMLElement>('[data-ghost-id]'));
+					const positionGhosts = () => {
+						const isNarrow = ghostLayer.clientWidth < 640;
+						ghostItems.forEach((el, idx) => {
+							const id = el.dataset.ghostId ?? '';
+							const pos = saved[id];
+							const rx = pos && Number.isFinite(pos.rx)
+								? pos.rx
+								: isNarrow
+									? idx % 2 === 0
+										? 0.14
+										: 0.86
+									: Number(el.dataset.defaultRx ?? 0.5);
+							const ry = pos && Number.isFinite(pos.ry)
+								? pos.ry
+								: isNarrow
+									? 0.24 + idx * 0.24
+									: Number(el.dataset.defaultRy ?? 0.45);
+							const maxX = Math.max(PAD, ghostLayer.clientWidth - el.offsetWidth - PAD);
+							const maxY = Math.max(PAD, ghostLayer.clientHeight - el.offsetHeight - 66);
+							el.style.left = `${Math.round(PAD + clamp(rx, 0, 1) * (maxX - PAD))}px`;
+							el.style.top = `${Math.round(PAD + clamp(ry, 0, 1) * (maxY - PAD))}px`;
+						});
+						ghostLayer.classList.add('is-ready');
+					};
+					requestAnimationFrame(positionGhosts);
+					window.addEventListener('resize', positionGhosts, { signal });
+				}
+
+				// ---- Atmospheric cursor drift ----
+				let targetMx = window.innerWidth * 0.5;
+				let targetMy = window.innerHeight * 0.42;
+				let currMx = targetMx;
+				let currMy = targetMy;
+				let lightMoving = false;
+
+				const tickLight = () => {
+					currMx += (targetMx - currMx) * 0.055;
+					currMy += (targetMy - currMy) * 0.055;
+					root.style.setProperty('--mx', `${currMx.toFixed(1)}px`);
+					root.style.setProperty('--my', `${currMy.toFixed(1)}px`);
+					if (Math.abs(targetMx - currMx) > 0.4 || Math.abs(targetMy - currMy) > 0.4) {
+						rafId = requestAnimationFrame(tickLight);
+					} else {
+						lightMoving = false;
+					}
+				};
+
+				window.addEventListener(
+					'pointermove',
+					(event) => {
+						if (event.pointerType === 'touch') return;
+						const cx = window.innerWidth * 0.5;
+						const cy = window.innerHeight * 0.45;
+						targetMx = cx + (event.clientX - cx) * 0.72;
+						targetMy = cy + (event.clientY - cy) * 0.72;
+						root.classList.add('has-pointer');
+						if (!lightMoving) {
+							lightMoving = true;
+							rafId = requestAnimationFrame(tickLight);
+						}
+					},
+					{ passive: true, signal },
+				);
+
+				// ---- Maximize / Restore (3rd window button & titlebar dblclick) ----
+				let isMaximized = false;
+				let offsetX = 0;
+				let offsetY = 0;
+
+				const applyWindowOffset = (x: number, y: number) => {
+					offsetX = x;
+					offsetY = y;
+					win.style.setProperty('--win-x', `${x}px`);
+					win.style.setProperty('--win-y', `${y}px`);
+				};
+
+				const setMaximized = (next: boolean) => {
+					isMaximized = next;
+					root.classList.toggle('is-window-maximized', isMaximized);
+					win.classList.toggle('is-maximized', isMaximized);
+					expandBtn?.setAttribute('aria-pressed', String(isMaximized));
+					if (isMaximized) {
+						applyWindowOffset(0, 0);
+					}
+				};
+
+				expandBtn?.addEventListener(
+					'click',
+					() => {
+						setMaximized(!isMaximized);
+					},
+					{ signal },
+				);
+
+				// ---- Draggable OS Window via Titlebar (Desktop, when not maximized) ----
+				let dragging = false;
+				let startX = 0;
+				let startY = 0;
+				let baseX = 0;
+				let baseY = 0;
+
+				dragHandle?.addEventListener(
+					'pointerdown',
+					(event) => {
+						if (isMaximized || window.innerWidth < 900) return;
+						if (event.pointerType === 'mouse' && event.button !== 0) return;
+						if ((event.target as HTMLElement)?.closest('a, button')) return;
+						dragging = true;
+						startX = event.clientX;
+						startY = event.clientY;
+						baseX = offsetX;
+						baseY = offsetY;
+						win.classList.add('is-window-dragging');
+						try {
+							dragHandle.setPointerCapture(event.pointerId);
+						} catch {
+							/* ignore */
+						}
+					},
+					{ signal },
+				);
+
+				dragHandle?.addEventListener(
+					'pointermove',
+					(event) => {
+						if (!dragging || isMaximized) return;
+						const limitX = Math.max(80, window.innerWidth * 0.28);
+						const limitY = Math.max(60, window.innerHeight * 0.22);
+						const nextX = Math.max(-limitX, Math.min(limitX, baseX + (event.clientX - startX)));
+						const nextY = Math.max(-limitY, Math.min(limitY, baseY + (event.clientY - startY)));
+						applyWindowOffset(nextX, nextY);
+					},
+					{ signal },
+				);
+
+				const stopWindowDrag = (event: PointerEvent) => {
+					if (!dragging) return;
+					dragging = false;
+					win.classList.remove('is-window-dragging');
+					try {
+						dragHandle?.releasePointerCapture(event.pointerId);
+					} catch {
+						/* ignore */
+					}
+				};
+
+				dragHandle?.addEventListener('pointerup', stopWindowDrag, { signal });
+				dragHandle?.addEventListener('pointercancel', stopWindowDrag, { signal });
+
+				dragHandle?.addEventListener(
+					'dblclick',
+					(event) => {
+						if ((event.target as HTMLElement)?.closest('a, button')) return;
+						setMaximized(!isMaximized);
+					},
+					{ signal },
+				);
+
+				// ---- Backdrop click & Escape ----
+				backdrop.addEventListener(
+					'click',
+					(event) => {
+						if (event.target === backdrop && !isMaximized) {
+							navigate('/');
+						}
+					},
+					{ signal },
+				);
+
+				window.addEventListener(
+					'keydown',
+					(event) => {
+						if (event.key !== 'Escape') return;
+						const blockedUntil = (window as { __blockEscReturnUntil?: number }).__blockEscReturnUntil ?? 0;
+						if (Date.now() < blockedUntil) return;
+						const openDialog = document.querySelector('dialog[open]');
+						if (openDialog) return;
+						const activeTag = document.activeElement?.tagName;
+						if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+						if (isMaximized) {
+							setMaximized(false);
+							return;
+						}
+						navigate(backHref);
+					},
+					{ signal },
+				);
+			};
+
+			document.addEventListener('astro:page-load', initWindowPage);
+		</script>
 	</body>
 </html>

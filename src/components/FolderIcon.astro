@@ -1,0 +1,122 @@
+---
+interface Props {
+	class?: string;
+	index?: string;
+	variant?: 'food' | 'games';
+	previews?: string[];
+	compact?: boolean;
+}
+
+const { class: className, index, variant = 'food', previews = [], compact = false } = Astro.props;
+const uid = `${variant}-${index ?? '00'}-${compact ? 'bg' : 'fg'}`;
+---
+
+<div class:list={['folder-art', className]} aria-hidden="true">
+	<!-- Layer 1: Back plate & folder tab -->
+	<svg
+		class="folder-art__layer folder-art__back"
+		viewBox="0 0 96 80"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<defs>
+			<linearGradient id={`${uid}-back`} x1="8" y1="6" x2="88" y2="74" gradientUnits="userSpaceOnUse">
+				<stop offset="0%" stop-color="#2c2c2a" />
+				<stop offset="100%" stop-color="#131312" />
+			</linearGradient>
+		</defs>
+		<path
+			d="M6 16C6 11.5817 9.58172 8 14 8H33.6C36.04 8 38.34 9.11 39.86 11.02L42.8 14.72C43.94 16.15 45.67 17 47.5 17H82C86.4183 17 90 20.5817 90 25V66C90 70.4183 86.4183 74 82 74H14C9.58172 74 6 70.4183 6 66V16Z"
+			fill={`url(#${uid}-back)`}
+			stroke="rgba(255,255,255,0.22)"
+			stroke-width="1"
+		/>
+	</svg>
+
+	<!-- Layer 2: Tactile peeking artifacts tucked inside the folder -->
+	<div class="folder-art__peek">
+		{
+			variant === 'food' && previews.length > 0 ? (
+				previews.slice(0, 3).map((src, idx) => (
+					<span class={`folder-peek__card folder-peek__card--${idx + 1}`}>
+						<img src={src} alt="" loading="eager" decoding="async" draggable="false" />
+					</span>
+				))
+			) : (
+				<>
+					<span class="folder-peek__card folder-peek__card--g1 folder-peek__card--journey">
+						{previews[0] ? (
+							<img src={previews[0]} alt="" loading="eager" decoding="async" draggable="false" />
+						) : (
+							<svg viewBox="0 0 40 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+								<rect width="40" height="30" fill="#000000" />
+								<path
+									d="M4 22 C10 22, 12 11, 16 14 C19 16, 22 22, 26 22"
+									stroke="#ffffff"
+									stroke-width="1"
+									fill="none"
+								/>
+							</svg>
+						)}
+					</span>
+					<span class="folder-peek__card folder-peek__card--g2">
+						<svg viewBox="0 0 40 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<rect width="40" height="30" fill="#e8e8e5" />
+							<rect x="4" y="4" width="32" height="22" stroke="#111111" stroke-opacity="0.22" stroke-width="0.8" />
+							<path
+								d="M9 20 C13 20, 15 12, 18 14 C21 16, 23 20, 27 20"
+								stroke="#111111"
+								stroke-width="1"
+								fill="none"
+							/>
+							<circle cx="30" cy="11" r="1.4" fill="#111111" />
+						</svg>
+					</span>
+				</>
+			)
+		}
+	</div>
+
+	<!-- Layer 3: Front obsidian-glass pocket -->
+	<svg
+		class="folder-art__layer folder-art__front"
+		viewBox="0 0 96 80"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<defs>
+			<linearGradient id={`${uid}-front`} x1="12" y1="24" x2="84" y2="75" gradientUnits="userSpaceOnUse">
+				<stop offset="0%" stop-color="#252523" stop-opacity="0.96" />
+				<stop offset="48%" stop-color="#171716" stop-opacity="0.97" />
+				<stop offset="100%" stop-color="#0b0b0a" stop-opacity="0.99" />
+			</linearGradient>
+		</defs>
+		<rect
+			x="6"
+			y="27"
+			width="84"
+			height="47"
+			rx="8"
+			fill={`url(#${uid}-front)`}
+			stroke="rgba(255,255,255,0.28)"
+			stroke-width="1"
+		/>
+		<line x1="14" y1="28" x2="82" y2="28" stroke="rgba(255,255,255,0.28)" stroke-width="0.9" />
+		<line x1="14" y1="62" x2="82" y2="62" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+		<line x1="14" y1="66" x2="82" y2="66" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+		{
+			index && (
+				<text
+					x="15"
+					y="43"
+					fill="rgba(255,255,255,0.44)"
+					font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+					font-size="8.5"
+					letter-spacing="0.08em"
+				>
+					{index}
+				</text>
+			)
+		}
+	</svg>
+</div>

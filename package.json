@@ -2,8 +2,6 @@
 	"name": "leeyaehun",
 	"description": "Personal website for Yaehun Lee.",
 	"dependencies": {
-		"@astrojs/mdx": "4.3.13",
-		"@astrojs/rss": "4.0.14",
 		"@astrojs/sitemap": "3.6.1",
 		"@tailwindcss/vite": "^4.3.0",
 		"astro": "5.16.9",
